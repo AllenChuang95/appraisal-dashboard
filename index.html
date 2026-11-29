@@ -127,6 +127,7 @@ tr.sel td{background:#fbeee6}tr.off td{opacity:.55}
 .btn.line{background:#06c755;border-color:#06c755;box-shadow:0 3px 0 #04913e}
 .btn.line:hover{background:#05b34c}
 .pwm,.ptime{display:none}
+.linedlg{border:1px solid var(--line);border-radius:12px;padding:20px 24px;max-width:520px;background:var(--panel);color:var(--ink);box-shadow:0 12px 40px #0003}.linedlg::backdrop{background:#0005}.linedlg h3{margin:0 0 8px}.linedlg ol{padding-left:1.3em;line-height:1.8}
 @media print{.pwm{display:block!important;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .pwm span{position:absolute;transform:rotate(-30deg);font:700 30px "Noto Sans TC","Microsoft JhengHei",sans-serif;color:#000;white-space:nowrap}
 .ptime{display:block!important;position:fixed;bottom:0;left:0;right:0;text-align:right;font:11px "Noto Sans TC","Microsoft JhengHei",sans-serif;color:#666}}
@@ -311,7 +312,7 @@ main.band{padding:14px max(12px,env(safe-area-inset-left)) calc(96px + env(safe-
 <div class="row"><button class="btn" id="canvaCsv" data-ic="dl">下載 Canva 資料檔</button><button class="btn ghost" id="canvaTxt" data-ic="copy">複製報表文字</button></div></div>
 <div class="card"><h3>匯出設定：浮水印與製成時間</h3><div class="grid" id="fWm"></div><p class="note" style="margin:10px 0 0">套用到「存成 PDF」「LINE 傳送」「列印」：浮水印斜放在每一頁，製成時間與頁碼印在頁尾。Word 檔則在頁首與頁尾加上浮水印文字和製成時間。</p></div>
 <div class="row" style="justify-content:space-between;margin-top:14px"><div class="row"><button class="btn" id="rA" data-ic="doc">估價報告書</button><button class="btn ghost" id="rB" data-ic="doc">委託銷售報告書</button></div>
-<div class="row"><button class="btn ghost" id="copy" data-ic="copy">複製報告</button><button class="btn ghost" id="pr" data-ic="print">列印</button><button class="btn" id="pdf" data-ic="dl">存成 PDF</button><button class="btn line" id="lineSend" data-ic="up">LINE 傳送</button><button class="btn ghost" id="lineTxt" data-ic="copy">LINE 傳摘要</button><button class="btn ghost" id="dl" data-ic="dl">下載 Word 檔</button></div></div>
+<div class="row"><button class="btn ghost" id="copy" data-ic="copy">複製報告</button><button class="btn ghost" id="pr" data-ic="print">列印</button><button class="btn" id="pdf" data-ic="dl">存成 PDF</button><button class="btn line" id="lineSend" data-ic="up">LINE 傳送</button><button class="btn ghost" id="dl" data-ic="dl">下載 Word 檔</button></div></div>
 <p class="note">報告依各頁即時更新；稅費與法規門檻請以主管機關最新規定為準。</p>
 <article class="paper" id="paper"></article>
 </section>
@@ -328,7 +329,7 @@ const num=v=>{const n=parseFloat(String(v??'').replace(/[,，\s]/g,''));return i
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const wan=n=>(n/1e4).toLocaleString('zh-TW',{maximumFractionDigits:1})+' 萬';
 const today=new Date().toISOString().slice(0,10);
-const toast=t=>{const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>x.classList.remove('on'),2400)};
+const toast=(t,ms)=>{const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>x.classList.remove('on'),ms||2400)};
 const TYPES=['住宅大樓(11層含以上有電梯)','華廈(10層含以下有電梯)','公寓(5樓含以下無電梯)','透天厝','套房(1房1廳1衛)','店面(店鋪)','辦公商業大樓'];
 const SPECIAL=/親友|員工|共有人|特殊關係|急買|急賣|瑕疵|債權債務|增建|未登記|毛胚|凶|政府機關|法拍|含租約|土地及建物分別|僅車位/;
 const DEMO_MOI="#MOI-LVR\t2026-11-29T09:50:00Z\thttps://lvr.land.moi.gov.tw/jsp/list.jsp\n門牌\t社區\t總價元\t交易日期\t單價\t總面積\t面積單位\t主建物佔比\t型態\t屋齡\t樓別樓高\t主要用途\t交易標的\t格局\t車位總價\t管理組織\t電梯\t備註\t縣市\t鄉鎮\t類別\n新興區中山一路１６號二十四樓之３\t民生1號院\t10,000,000\t115/10/04\t434,916\t22.99\t2\t61.62%\t住宅大樓(11層含以上有電梯)\t1\t二十四層/三十四層\t住家用\t房地(土地+建物)\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十五樓之１２\t民生1號院\t10,500,000\t115/09/17\t374,079\t28.07\t2\t50.92%\t住宅大樓(11層含以上有電梯)\t1\t二十五層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十六樓之７\t民生1號院\t10,500,000\t115/09/14\t397,967\t26.38\t2\t61.28%\t住宅大樓(11層含以上有電梯)\t1\t二十六層/三十四層\t住家用\t房地(土地+建物)\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號十三樓之１９\t民生1號院\t7,069,200\t115/08/04\t321,316\t22.00\t2\t44.22%\t住宅大樓(11層含以上有電梯)\t1\t十三層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t親友、員工、共有人或其他特殊關係間之交易;\tE\tE06\tBiz\n新興區中山一路１６號三十樓之２２\t民生1號院\t12,250,000\t115/08/13\t320,760\t38.19\t2\t36.23%\t住宅大樓(11層含以上有電梯)\t1\t三十層/三十四層\t住家用\t房地(土地+建物)+車位\t\t\t無\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三十一樓之５\t民生1號院\t10,350,000\t115/08/25\t387,309\t26.72\t2\t54.26%\t住宅大樓(11層含以上有電梯)\t1\t三十一層/三十四層\t住家用\t房地(土地+建物)+車位\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號六樓之８\t民生1號院\t9,900,000\t115/08/05\t345,187\t28.68\t2\t54.31%\t住宅大樓(11層含以上有電梯)\t1\t六層/三十四層\t住家用\t房地(土地+建物)+車位\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三樓之１３\t民生1號院\t8,652,000\t115/07/21\t339,365\t25.49\t2\t54.59%\t住宅大樓(11層含以上有電梯)\t1\t三層/三十四層\t住家用\t房地(土地+建物)\t2房1廳1衛\t\t有\t有\t1、代書費、印花稅、規費由買方負擔。\tE\tE06\tBiz\n新興區中山一路１６號三十三樓之１０\t民生1號院\t12,580,000\t115/07/05\t414,995\t30.31\t2\t44.70%\t住宅大樓(11層含以上有電梯)\t\t三十三層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號十樓之１９\t民生1號院\t16,100,000\t115/07/07\t371,306\t43.36\t2\t44.87%\t住宅大樓(11層含以上有電梯)\t\t十層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十一樓之１６\t民生1號院\t11,880,000\t115/06/19\t359,739\t33.02\t2\t42.39%\t住宅大樓(11層含以上有電梯)\t\t二十一層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號八樓之１８\t民生1號院\t9,670,000\t115/06/15\t369,944\t26.14\t2\t52.47%\t住宅大樓(11層含以上有電梯)\t\t八層/三十四層\t住家用\t房地(土地+建物)\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號十二樓之３\t民生1號院\t9,680,000\t115/06/14\t371,964\t26.02\t2\t54.45%\t住宅大樓(11層含以上有電梯)\t\t十二層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三樓之１\t民生1號院\t17,000,000\t115/06/25\t333,107\t51.03\t2\t37.38%\t住宅大樓(11層含以上有電梯)\t\t三層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十九樓之１\t民生1號院\t18,000,000\t115/06/12\t357,855\t50.30\t2\t37.93%\t住宅大樓(11層含以上有電梯)\t\t二十九層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三樓之２０\t民生1號院\t10,550,000\t115/04/22\t278,030\t37.95\t2\t35.00%\t住宅大樓(11層含以上有電梯)\t\t三層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t親友、員工、共有人或其他特殊關係間之交易;\tE\tE06\tBiz";
@@ -773,12 +774,12 @@ const cs=`q 595.28 0 0 841.89 0 0 cm /Im${i} Do Q`;obj(p+1,`<< /Length ${cs.leng
 offs[p+2]=len;push(`${p+2} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`);push(im.bytes);push('\nendstream\nendobj\n')});
 const xr=len,tot=3+3*n;let x=`xref\n0 ${tot}\n0000000000 65535 f \n`;for(let i=1;i<tot;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';push(x+`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
 return new Blob(parts,{type:'application/pdf'})}
-async function makePDF(){renderPaper();await needH2C();const W=794,root=document.documentElement,z0=root.style.zoom;root.style.zoom='';
+async function makePDF(){renderPaper();await needH2C();const W=794;
 const host=document.createElement('div');host.setAttribute('aria-hidden','true');host.id='__pdfhost';host.style.cssText=`position:absolute;left:-${W+400}px;top:0;width:${W}px;background:#fff`;
 const pp=$('#paper').cloneNode(true);pp.removeAttribute('id');pp.style.cssText=`max-width:none;width:${W}px;margin:0;box-shadow:none;border:0;border-radius:0;padding:4px 64px 12px;box-sizing:border-box;background:#fff`;
 host.appendChild(pp);document.body.appendChild(host);
 try{try{await document.fonts.ready}catch(e){}
-const top=pp.getBoundingClientRect().top,H=pp.offsetHeight;const cuts=[...new Set([...pp.querySelectorAll('h1,h2,h3,p,tr,li,table,div,br')].map(el=>Math.round(el.getBoundingClientRect().bottom-top)))].filter(c=>c>0&&c<H).sort((a,b)=>a-b);
+const pr=pp.getBoundingClientRect(),top=pr.top,H=pp.offsetHeight,zr=(pr.height/H)||1;const cuts=[...new Set([...pp.querySelectorAll('h1,h2,h3,p,tr,li,table,div,br')].map(el=>Math.round((el.getBoundingClientRect().bottom-top)/zr)))].filter(c=>c>0&&c<H).sort((a,b)=>a-b);
 const SC=Math.max(1,Math.min(2,Math.sqrt(14e6/(W*H))));
 const cv=await html2canvas(pp,{scale:SC,backgroundColor:'#ffffff',logging:false,useCORS:true,windowWidth:W,scrollX:0,scrollY:0,x:0,y:0,onclone:d=>{const c=d.getElementById('__pdfhost');if(c){c.style.left='0px';c.style.top='0px';c.style.position='absolute';c.style.zIndex='99999'}d.documentElement.style.zoom=''}});
 const pw=cv.width,ph=Math.round(pw*297/210),mT=Math.round(52*SC),mB=Math.round(58*SC),avail=ph-mT-mB,cp=cuts.map(c=>Math.round(c*SC));
@@ -792,22 +793,40 @@ g.fillStyle='#777';g.font=`${Math.round(10.5*SC)}px "Noto Sans TC","Microsoft Jh
 g.strokeStyle='#ddd';g.lineWidth=Math.max(1,SC*.6);g.beginPath();g.moveTo(mx,fy-Math.round(14*SC));g.lineTo(pw-mx,fy-Math.round(14*SC));g.stroke();
 g.textAlign='left';g.fillText(w.time||rName(),mx,fy);g.textAlign='right';g.fillText(`第 ${i+1} / ${pages.length} 頁`,pw-mx,fy);
 const d=pc.toDataURL('image/jpeg',.88);const bs=atob(d.split(',')[1]);const u=new Uint8Array(bs.length);for(let k=0;k<bs.length;k++)u[k]=bs.charCodeAt(k);imgs.push({w:pw,h:ph,bytes:u})}
-return buildPDF(imgs)}finally{host.remove();root.style.zoom=z0}}
+return buildPDF(imgs)}finally{host.remove()}}
 let busy=false;
-$('#pdf').addEventListener('click',async()=>{if(busy)return;busy=true;toast('正在製作 PDF…');try{const b=await makePDF();await saveFile(pdfName(),b)}catch(e){toast(e.message||'PDF 製作失敗')}finally{busy=false}});
+$('#pdf').addEventListener('click',async()=>{const f=readyFile();if(f){await saveFile(f.name,f);return}if(busy)return;busy=true;toast('正在製作 PDF…');try{const b=await makePDF();await saveFile(pdfName(),b)}catch(e){toast(e.message||'PDF 製作失敗')}finally{busy=false}});
 
-/* ---------- v3.4：LINE ---------- */
+/* ---------- v3.5：LINE（手機用系統分享選單；必須在點擊當下呼叫，所以 PDF 先在背景備好） ---------- */
 const lineText=()=>{const R=calc(),v=S.v,w=wmCfg();return[`【${rName()}】`,`${v.city}${v.district}${v.proj?' '+v.proj:''}`,v.addr,
 report==='A'?`估價金額：${wan(R.final)}元（約 ${(R.final/R.ping/1e4).toFixed(2)} 萬／坪）`:`建議開價：${wan(R.list)}元；屋主預估實拿：${wan(R.netOwner)}元`,
 report==='A'?`價格日期：${v.priceDate}`:`估價金額：${wan(R.final)}元`,w.time,[v.company,v.agent].filter(Boolean).join(' ')].filter(Boolean).join('\n')};
-const openURL=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
-$('#lineSend').addEventListener('click',async()=>{if(busy)return;busy=true;toast('正在製作 PDF…');try{const b=await makePDF(),name=pdfName();
-const f=new File([b],name,{type:'application/pdf'});
-if(navigator.canShare&&navigator.share){let can=false;try{can=navigator.canShare({files:[f]})}catch(e){}
-if(can){try{await navigator.share({files:[f],title:name});toast('請在分享選單選擇 LINE');return}catch(e){if(e&&e.name==='AbortError')return}}}
-await saveFile(name,b);openURL('https://line.me/R/share?text='+encodeURIComponent(lineText()+'\n（PDF 已存到本機，請在 LINE 對話按「＋」附加檔案）'))}
-catch(e){toast(e.message||'無法傳送')}finally{busy=false}});
-$('#lineTxt').addEventListener('click',()=>openURL('https://line.me/R/share?text='+encodeURIComponent(lineText())));
+const isMobile=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+const canShareFiles=()=>{if(!isMobile())return false;try{return!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
+const PC={key:'',file:null,at:0,job:null,want:false};
+const pdfKey=()=>report+'|'+JSON.stringify(S.v)+'|'+JSON.stringify(S.comps)+'|'+(S.v.wmAt?'':Math.floor(Date.now()/6e4));
+const prepPDF=()=>{const k=pdfKey();if(PC.key===k&&PC.file)return Promise.resolve(PC.file);if(PC.job&&PC.jobKey===k)return PC.job;
+PC.jobKey=k;PC.job=(async()=>{while(busy)await new Promise(r=>setTimeout(r,200));busy=true;try{const b=await makePDF();PC.file=new File([b],pdfName(),{type:'application/pdf'});PC.key=k;return PC.file}finally{busy=false;PC.job=null}})();
+PC.job.then(()=>{setLineState();if(PC.want){PC.want=false;toast('PDF 已備好，請再按一次「LINE 傳送」',4000)}}).catch(()=>{});return PC.job};
+const readyFile=()=>PC.file&&PC.key===pdfKey()?PC.file:null;
+const setLineState=()=>{const b=$('#lineSend');if(!b)return;b.querySelector('.lbl')?0:0;b.dataset.ready=readyFile()?'1':''};
+let prepT=0;const schedulePrep=()=>{clearTimeout(prepT);prepT=setTimeout(()=>{if($('#p6').classList.contains('on')&&canShareFiles())prepPDF().catch(()=>{})},1200)};
+document.addEventListener('click',e=>{if(e.target.closest('[data-t="p6"],[data-go="p6"],#rA,#rB'))schedulePrep()},true);
+$('#fWm').addEventListener('input',schedulePrep);$('#fWm').addEventListener('change',schedulePrep);
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}};
+const lineDlg=(msg)=>{let d=$('#lineDlg');if(!d){d=document.createElement('dialog');d.id='lineDlg';d.className='linedlg';document.body.appendChild(d);
+d.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;
+if(b.dataset.x==='open'){b.disabled=true;const ok=await window.__openLine();b.disabled=false;$('#dlgMsg').textContent=ok?'已開啟 LINE，請照上面步驟傳送。':'找不到 LINE 電腦版，請從開始功能表打開 LINE。';return}
+if(b.dataset.x==='folder'){await window.__showFile();return}d.close()})}
+const app=!!(window.__isDesktop&&window.__openLine);
+d.innerHTML=`<h3>用 LINE 電腦版傳給對方</h3>${msg}<ol><li>打開 LINE 電腦版，點選要傳送的聊天對象。</li><li>在輸入框按 Ctrl＋V 貼上報告摘要。</li><li>把 PDF 檔拖進對話框（或按迴紋針圖示選擇檔案）後送出。</li></ol><div class="row">${app?'<button class="btn line" data-x="open" type="button">開啟 LINE 電腦版</button><button class="btn ghost" data-x="folder" type="button">開啟 PDF 所在資料夾</button>':''}<button class="btn ghost" data-x="close" type="button">關閉</button></div><p class="note" id="dlgMsg">${app?'':'請自行從開始功能表打開 LINE 電腦版；PDF 在瀏覽器的「下載」資料夾。'}</p>`;try{d.showModal()}catch(e){d.setAttribute('open','')}};
+$('#lineSend').addEventListener('click',async()=>{
+ if(canShareFiles()){const f=readyFile();
+  if(f){navigator.share({files:[f]}).then(()=>toast('已交給分享選單')).catch(e=>{if(e&&e.name==='AbortError')return;toast('這個環境不允許分享，請改用主畫面上的 App 開啟',5000)});return}
+  toast('正在製作 PDF…');try{const f2=await prepPDF();await navigator.share({files:[f2]})}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){toast('PDF 已備好，請再按一次「LINE 傳送」',4000);return}toast(e.message||'無法分享',4000)}return}
+ /* 電腦：存 PDF、複製摘要，請使用者在 LINE 電腦版附加 */
+ if(busy)return;busy=true;toast('正在製作 PDF…');try{const b=await makePDF();await saveFile(pdfName(),b);const ok=await copyText(lineText());
+ $('#toast').classList.remove('on');lineDlg(`<p>PDF 已存檔${ok?'，報告摘要也已複製':''}。</p>`)}catch(e){toast(e.message||'無法製作 PDF')}finally{busy=false}});
 
 /* ---------- case file / install ---------- */
 $('#exp').addEventListener('click',()=>{saveFile('案件_'+safe(S.v.proj||S.v.addr)+'_'+today+'.json',new Blob([JSON.stringify({app:'appraisal-dashboard',ver:3,saved:new Date().toISOString(),data:S})],{type:'application/json'}))});
