@@ -114,6 +114,22 @@ tr.sel td{background:#fbeee6}tr.off td{opacity:.55}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast,.btn,.tabs button{transition:none}}
+
+/* v3.4 */
+.title{flex-wrap:wrap}
+.fontctl{margin-left:auto;display:inline-flex;align-items:center;gap:0;border:1.5px solid var(--blue);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 3px 0 #d5cab2}
+.fontctl button{background:#fff;color:var(--blue);border:0;font:700 16px "Noto Sans TC","Microsoft JhengHei",sans-serif;min-width:44px;min-height:40px;padding:4px 10px;cursor:pointer}
+.fontctl button:hover{background:#eef2f8}
+.fontctl output{min-width:58px;text-align:center;font:600 14px "Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);border-left:1.5px solid var(--blue);border-right:1.5px solid var(--blue);padding:0 6px;line-height:40px}
+.taxseg{display:flex;width:100%;margin:0 0 14px}
+.taxseg button{flex:1;min-height:52px;font-size:16px}
+#p7 [data-taxcard]{display:none}#p7 [data-taxcard].on{display:block}
+.btn.line{background:#06c755;border-color:#06c755;box-shadow:0 3px 0 #04913e}
+.btn.line:hover{background:#05b34c}
+.pwm,.ptime{display:none}
+@media print{.pwm{display:block!important;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.pwm span{position:absolute;transform:rotate(-30deg);font:700 30px "Noto Sans TC","Microsoft JhengHei",sans-serif;color:#000;white-space:nowrap}
+.ptime{display:block!important;position:fixed;bottom:0;left:0;right:0;text-align:right;font:11px "Noto Sans TC","Microsoft JhengHei",sans-serif;color:#666}}
 @media print{body{background:#fff}header,.tabs,.toast,.panel{display:none!important}#p6{display:block!important}#p6>:not(.paper){display:none!important}.band{padding:0}.paper{box-shadow:none;border:0;max-width:none;padding:0;margin:0}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.btn{width:100%}.row .btn{flex:1 1 auto}}
 
@@ -168,7 +184,7 @@ main.band{padding:14px max(12px,env(safe-area-inset-left)) calc(96px + env(safe-
 </head>
 <body>
 <header class="band"><div class="wrap">
-<div class="title"><span class="seal" aria-hidden="true">估</span><h1 id="hTitle">估價・委託銷售儀表板</h1></div>
+<div class="title"><span class="seal" aria-hidden="true">估</span><h1 id="hTitle">估價・委託銷售儀表板</h1><div class="fontctl" role="group" aria-label="字體大小"><button type="button" data-fs="-1" aria-label="字體縮小">A−</button><output id="fsVal" aria-live="polite">100%</output><button type="button" data-fs="1" aria-label="字體放大">A+</button></div></div>
 <p class="sub" id="hSub"></p>
 <div class="kpis">
 <div class="kpi main"><span>估價金額</span><b id="kFinal">—</b><span id="kFinalS"></span></div>
@@ -246,7 +262,7 @@ main.band{padding:14px max(12px,env(safe-area-inset-left)) calc(96px + env(safe-
 
 <!-- 物件資料 -->
 <section class="panel" id="p2"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">物件與案件資料</h2>
-<div class="row"><span class="note">面積單位</span><div class="seg" role="group" aria-label="面積單位"><button type="button" data-unit="㎡">平方公尺 ㎡</button><button type="button" data-unit="坪">坪</button></div></div></div>
+<div class="row"><span class="note">面積單位</span><div class="seg" id="unitSeg" role="group" aria-label="面積單位"><button type="button" data-unit="㎡">平方公尺 ㎡</button><button type="button" data-unit="坪">坪</button></div></div></div>
 <div class="grid" id="fProp"></div><p class="note" style="margin:10px 0 0">切換單位只改變顯示方式，資料一律以平方公尺保存（1 坪 ＝ 3.305785 ㎡），估價與稅費計算不受影響。</p></div>
 <div class="card"><h3>案件檔：在不同裝置之間搬資料</h3><p class="note">資料存在這台裝置。換電腦或手機時，先匯出案件檔，再到另一台匯入（可用雲端硬碟或 LINE 傳給自己）。</p>
 <div class="row"><button class="btn" id="exp" data-ic="dl">匯出案件檔</button><label class="btn ghost" data-ic="up" style="flex-direction:row">匯入案件檔<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" id="install" hidden>安裝到這台裝置</button><button class="btn danger" id="reset" data-ic="x">清除並重設為範例</button></div>
@@ -265,13 +281,14 @@ main.band{padding:14px max(12px,env(safe-area-inset-left)) calc(96px + env(safe-
 
 <!-- 稅費 -->
 <section class="panel" id="p7">
-<div class="card"><h2>房地合一稅試算（賣方）</h2>
+<div class="seg taxseg" id="taxSeg" role="group" aria-label="選擇稅費試算項目"><button type="button" data-tax="hl" aria-pressed="true">房地合一稅</button><button type="button" data-tax="lv" aria-pressed="false">土地增值稅</button><button type="button" data-tax="dt" aria-pressed="false">契稅</button></div>
+<div class="card on" data-taxcard="hl"><h2>房地合一稅試算（賣方）</h2>
 <p class="note">成交價取自「銷售試算」；土地漲價總數額可直接套用下方土地增值稅的試算結果。</p>
 <div class="grid" id="fHl"></div><div class="out" id="hlOut"></div><div id="hlNote"></div></div>
-<div class="card"><h2>土地增值稅試算（賣方）</h2>
+<div class="card" data-taxcard="lv"><h2>土地增值稅試算（賣方）</h2>
 <p class="note">公告土地現值、前次移轉現值與物價指數可在地政事務所謄本、稅單或財政部公告查得。</p>
 <div class="grid" id="fLv"></div><div class="out" id="lvOut"></div><div id="lvNote"></div></div>
-<div class="card"><h2>契稅試算（買方）</h2>
+<div class="card" data-taxcard="dt"><h2>契稅試算（買方）</h2>
 <p class="note">契稅只課房屋（建物）部分，以不動產評價委員會評定的標準價格計算，不是成交價。</p>
 <div class="grid" id="fDt"></div><div class="out" id="dtOut"></div></div>
 </section>
@@ -292,13 +309,15 @@ main.band{padding:14px max(12px,env(safe-area-inset-left)) calc(96px + env(safe-
 <section class="panel" id="p6">
 <div class="card"><h3>匯出給 Canva 製作屋主版報表</h3><p class="note">「Canva 資料檔」是一列一案件的 CSV，可在 Canva 的「大量建立」帶入範本；「複製報表文字」可直接貼到 Canva 文字框。</p>
 <div class="row"><button class="btn" id="canvaCsv" data-ic="dl">下載 Canva 資料檔</button><button class="btn ghost" id="canvaTxt" data-ic="copy">複製報表文字</button></div></div>
+<div class="card"><h3>匯出設定：浮水印與製成時間</h3><div class="grid" id="fWm"></div><p class="note" style="margin:10px 0 0">套用到「存成 PDF」「LINE 傳送」「列印」：浮水印斜放在每一頁，製成時間與頁碼印在頁尾。Word 檔則在頁首與頁尾加上浮水印文字和製成時間。</p></div>
 <div class="row" style="justify-content:space-between;margin-top:14px"><div class="row"><button class="btn" id="rA" data-ic="doc">估價報告書</button><button class="btn ghost" id="rB" data-ic="doc">委託銷售報告書</button></div>
-<div class="row"><button class="btn ghost" id="copy" data-ic="copy">複製報告</button><button class="btn ghost" id="pr" data-ic="print">列印／存 PDF</button><button class="btn" id="dl" data-ic="dl">下載 Word 檔</button></div></div>
+<div class="row"><button class="btn ghost" id="copy" data-ic="copy">複製報告</button><button class="btn ghost" id="pr" data-ic="print">列印</button><button class="btn" id="pdf" data-ic="dl">存成 PDF</button><button class="btn line" id="lineSend" data-ic="up">LINE 傳送</button><button class="btn ghost" id="lineTxt" data-ic="copy">LINE 傳摘要</button><button class="btn ghost" id="dl" data-ic="dl">下載 Word 檔</button></div></div>
 <p class="note">報告依各頁即時更新；稅費與法規門檻請以主管機關最新規定為準。</p>
 <article class="paper" id="paper"></article>
 </section>
 </div></main>
 <div class="toast" id="toast" role="status"></div>
+<div class="pwm" id="pwm" aria-hidden="true"></div><div class="ptime" id="ptime" aria-hidden="true"></div>
 
 <script>
 {
@@ -314,8 +333,10 @@ const TYPES=['住宅大樓(11層含以上有電梯)','華廈(10層含以下有�
 const SPECIAL=/親友|員工|共有人|特殊關係|急買|急賣|瑕疵|債權債務|增建|未登記|毛胚|凶|政府機關|法拍|含租約|土地及建物分別|僅車位/;
 const DEMO_MOI="#MOI-LVR\t2026-11-29T09:50:00Z\thttps://lvr.land.moi.gov.tw/jsp/list.jsp\n門牌\t社區\t總價元\t交易日期\t單價\t總面積\t面積單位\t主建物佔比\t型態\t屋齡\t樓別樓高\t主要用途\t交易標的\t格局\t車位總價\t管理組織\t電梯\t備註\t縣市\t鄉鎮\t類別\n新興區中山一路１６號二十四樓之３\t民生1號院\t10,000,000\t115/10/04\t434,916\t22.99\t2\t61.62%\t住宅大樓(11層含以上有電梯)\t1\t二十四層/三十四層\t住家用\t房地(土地+建物)\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十五樓之１２\t民生1號院\t10,500,000\t115/09/17\t374,079\t28.07\t2\t50.92%\t住宅大樓(11層含以上有電梯)\t1\t二十五層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十六樓之７\t民生1號院\t10,500,000\t115/09/14\t397,967\t26.38\t2\t61.28%\t住宅大樓(11層含以上有電梯)\t1\t二十六層/三十四層\t住家用\t房地(土地+建物)\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號十三樓之１９\t民生1號院\t7,069,200\t115/08/04\t321,316\t22.00\t2\t44.22%\t住宅大樓(11層含以上有電梯)\t1\t十三層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t親友、員工、共有人或其他特殊關係間之交易;\tE\tE06\tBiz\n新興區中山一路１６號三十樓之２２\t民生1號院\t12,250,000\t115/08/13\t320,760\t38.19\t2\t36.23%\t住宅大樓(11層含以上有電梯)\t1\t三十層/三十四層\t住家用\t房地(土地+建物)+車位\t\t\t無\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三十一樓之５\t民生1號院\t10,350,000\t115/08/25\t387,309\t26.72\t2\t54.26%\t住宅大樓(11層含以上有電梯)\t1\t三十一層/三十四層\t住家用\t房地(土地+建物)+車位\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號六樓之８\t民生1號院\t9,900,000\t115/08/05\t345,187\t28.68\t2\t54.31%\t住宅大樓(11層含以上有電梯)\t1\t六層/三十四層\t住家用\t房地(土地+建物)+車位\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三樓之１３\t民生1號院\t8,652,000\t115/07/21\t339,365\t25.49\t2\t54.59%\t住宅大樓(11層含以上有電梯)\t1\t三層/三十四層\t住家用\t房地(土地+建物)\t2房1廳1衛\t\t有\t有\t1、代書費、印花稅、規費由買方負擔。\tE\tE06\tBiz\n新興區中山一路１６號三十三樓之１０\t民生1號院\t12,580,000\t115/07/05\t414,995\t30.31\t2\t44.70%\t住宅大樓(11層含以上有電梯)\t\t三十三層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號十樓之１９\t民生1號院\t16,100,000\t115/07/07\t371,306\t43.36\t2\t44.87%\t住宅大樓(11層含以上有電梯)\t\t十層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十一樓之１６\t民生1號院\t11,880,000\t115/06/19\t359,739\t33.02\t2\t42.39%\t住宅大樓(11層含以上有電梯)\t\t二十一層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號八樓之１８\t民生1號院\t9,670,000\t115/06/15\t369,944\t26.14\t2\t52.47%\t住宅大樓(11層含以上有電梯)\t\t八層/三十四層\t住家用\t房地(土地+建物)\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號十二樓之３\t民生1號院\t9,680,000\t115/06/14\t371,964\t26.02\t2\t54.45%\t住宅大樓(11層含以上有電梯)\t\t十二層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三樓之１\t民生1號院\t17,000,000\t115/06/25\t333,107\t51.03\t2\t37.38%\t住宅大樓(11層含以上有電梯)\t\t三層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十九樓之１\t民生1號院\t18,000,000\t115/06/12\t357,855\t50.30\t2\t37.93%\t住宅大樓(11層含以上有電梯)\t\t二十九層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三樓之２０\t民生1號院\t10,550,000\t115/04/22\t278,030\t37.95\t2\t35.00%\t住宅大樓(11層含以上有電梯)\t\t三層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t親友、員工、共有人或其他特殊關係間之交易;\tE\tE06\tBiz";
 
+const TW={'臺北市':'中正區 大同區 中山區 松山區 大安區 萬華區 信義區 士林區 北投區 內湖區 南港區 文山區'.split(' '),'新北市':'板橋區 三重區 中和區 永和區 新莊區 新店區 樹林區 鶯歌區 三峽區 淡水區 汐止區 瑞芳區 土城區 蘆洲區 五股區 泰山區 林口區 深坑區 石碇區 坪林區 三芝區 石門區 八里區 平溪區 雙溪區 貢寮區 金山區 萬里區 烏來區'.split(' '),'桃園市':'桃園區 中壢區 平鎮區 八德區 楊梅區 蘆竹區 大溪區 龍潭區 龜山區 大園區 觀音區 新屋區 復興區'.split(' '),'臺中市':'中區 東區 南區 西區 北區 北屯區 西屯區 南屯區 太平區 大里區 霧峰區 烏日區 豐原區 后里區 石岡區 東勢區 和平區 新社區 潭子區 大雅區 神岡區 大肚區 沙鹿區 龍井區 梧棲區 清水區 大甲區 外埔區 大安區'.split(' '),'臺南市':'中西區 東區 南區 北區 安平區 安南區 永康區 歸仁區 新化區 左鎮區 玉井區 楠西區 南化區 仁德區 關廟區 龍崎區 官田區 麻豆區 佳里區 西港區 七股區 將軍區 學甲區 北門區 新營區 後壁區 白河區 東山區 六甲區 下營區 柳營區 鹽水區 善化區 大內區 山上區 新市區 安定區'.split(' '),'高雄市':'新興區 前金區 苓雅區 鹽埕區 鼓山區 旗津區 前鎮區 三民區 楠梓區 小港區 左營區 仁武區 大社區 岡山區 路竹區 阿蓮區 田寮區 燕巢區 橋頭區 梓官區 彌陀區 永安區 湖內區 鳳山區 大寮區 林園區 鳥松區 大樹區 旗山區 美濃區 六龜區 內門區 杉林區 甲仙區 桃源區 那瑪夏區 茂林區 茄萣區'.split(' '),'基隆市':'仁愛區 信義區 中正區 中山區 安樂區 暖暖區 七堵區'.split(' '),'新竹市':'東區 北區 香山區'.split(' '),'嘉義市':'東區 西區'.split(' '),'新竹縣':'竹北市 竹東鎮 新埔鎮 關西鎮 湖口鄉 新豐鄉 芎林鄉 橫山鄉 北埔鄉 寶山鄉 峨眉鄉 尖石鄉 五峰鄉'.split(' '),'苗栗縣':'苗栗市 頭份市 竹南鎮 後龍鎮 通霄鎮 苑裡鎮 卓蘭鎮 造橋鄉 西湖鄉 頭屋鄉 公館鄉 銅鑼鄉 三義鄉 大湖鄉 獅潭鄉 三灣鄉 南庄鄉 泰安鄉'.split(' '),'彰化縣':'彰化市 員林市 鹿港鎮 和美鎮 北斗鎮 溪湖鎮 田中鎮 二林鎮 線西鄉 伸港鄉 福興鄉 秀水鄉 花壇鄉 芬園鄉 大村鄉 埔鹽鄉 埔心鄉 永靖鄉 社頭鄉 二水鄉 田尾鄉 埤頭鄉 芳苑鄉 大城鄉 竹塘鄉 溪州鄉'.split(' '),'南投縣':'南投市 埔里鎮 草屯鎮 竹山鎮 集集鎮 名間鄉 鹿谷鄉 中寮鄉 魚池鄉 國姓鄉 水里鄉 信義鄉 仁愛鄉'.split(' '),'雲林縣':'斗六市 斗南鎮 虎尾鎮 西螺鎮 土庫鎮 北港鎮 古坑鄉 大埤鄉 莿桐鄉 林內鄉 二崙鄉 崙背鄉 麥寮鄉 東勢鄉 褒忠鄉 臺西鄉 元長鄉 四湖鄉 口湖鄉 水林鄉'.split(' '),'嘉義縣':'太保市 朴子市 布袋鎮 大林鎮 民雄鄉 溪口鄉 新港鄉 六腳鄉 東石鄉 義竹鄉 鹿草鄉 水上鄉 中埔鄉 竹崎鄉 梅山鄉 番路鄉 大埔鄉 阿里山鄉'.split(' '),'屏東縣':'屏東市 潮州鎮 東港鎮 恆春鎮 萬丹鄉 長治鄉 麟洛鄉 九如鄉 里港鄉 鹽埔鄉 高樹鄉 萬巒鄉 內埔鄉 竹田鄉 新埤鄉 枋寮鄉 新園鄉 崁頂鄉 林邊鄉 南州鄉 佳冬鄉 琉球鄉 車城鄉 滿州鄉 枋山鄉 三地門鄉 霧臺鄉 瑪家鄉 泰武鄉 來義鄉 春日鄉 獅子鄉 牡丹鄉'.split(' '),'宜蘭縣':'宜蘭市 羅東鎮 蘇澳鎮 頭城鎮 礁溪鄉 壯圍鄉 員山鄉 冬山鄉 五結鄉 三星鄉 大同鄉 南澳鄉'.split(' '),'花蓮縣':'花蓮市 鳳林鎮 玉里鎮 新城鄉 吉安鄉 壽豐鄉 光復鄉 豐濱鄉 瑞穗鄉 富里鄉 秀林鄉 萬榮鄉 卓溪鄉'.split(' '),'臺東縣':'臺東市 成功鎮 關山鎮 卑南鄉 鹿野鄉 池上鄉 東河鄉 長濱鄉 太麻里鄉 大武鄉 綠島鄉 海端鄉 延平鄉 金峰鄉 達仁鄉 蘭嶼鄉'.split(' '),'澎湖縣':'馬公市 湖西鄉 白沙鄉 西嶼鄉 望安鄉 七美鄉'.split(' '),'金門縣':'金城鎮 金湖鎮 金沙鎮 金寧鄉 烈嶼鄉 烏坵鄉'.split(' '),'連江縣':'南竿鄉 北竿鄉 莒光鄉 東引鄉'.split(' ')};const CITYCODE={A:'臺北市',B:'臺中市',C:'基隆市',D:'臺南市',E:'高雄市',F:'新北市',G:'宜蘭縣',H:'桃園市',I:'嘉義市',J:'新竹縣',K:'苗栗縣',M:'南投縣',N:'彰化縣',O:'新竹市',P:'雲林縣',Q:'嘉義縣',T:'屏東縣',U:'花蓮縣',V:'臺東縣',W:'金門縣',X:'澎湖縣',Z:'連江縣'};
+const normCity=c=>String(c||'').trim().replace(/^台/,'臺').replace('台東','臺東').replace('台西','臺西');
 const PROP=[
-['owner','委託人／屋主','text','王○○'],['city','縣市','text','高雄市'],['district','鄉鎮市區','text','新興區'],['proj','社區／建案名稱','text','民生1號院'],
+['owner','委託人／屋主','text','王○○'],['city','縣市','city','高雄市'],['district','鄉鎮市區','dist','新興區'],['proj','社區／建案名稱','text','民生1號院'],
 ['addr','門牌','text','中山一路16號二十樓之○'],['landSec','地段地號','text','○○段○○地號'],['landArea','土地持分面積（㎡）','number',8.5],
 ['bMain','主建物（㎡）','number',47],['bAux','附屬建物（㎡）','number',4],['bCommon','共有部分（㎡）','number',38.26],
 ['floor','所在樓層','number',20],['floors','總樓層','number',34],['btype','建物型態','select',TYPES[0],TYPES],
@@ -346,16 +367,17 @@ const LV=[['lvNow','申報移轉現值（公告土地現值，元／㎡）','num
 ['lvImprove','改良土地費用、工程受益費等（元）','number',0],['lvPrevDate','前次移轉（取得）日期','date','2021-08-01'],['lvType','適用稅率','select','一般用地',['一般用地','自用住宅（一生一次）','自用住宅（一生一屋）']],
 ['lvUrban','土地類別','select','都市土地',['都市土地','非都市土地']],['lvUse','把結果套用到屋主淨拿與房地合一稅','check',true]];
 const DT=[['dtValue','房屋評定標準價格（元）','number',1200000],['dtType','移轉類型','select','買賣 6%',['買賣 6%','贈與 6%','典權 4%','交換 2%','分割 2%']]];
+const WM=[['wmText','浮水印文字（空白＝不加）','text',''],['wmLevel','浮水印濃淡','select','淡',['淡','中','深']],['wmTime','頁尾加上製成時間','check',true],['wmAt','製成時間（空白＝匯出當下）','datetime-local','']];
 const LN=[['lnPrice','購屋總價（元，空白＝建議開價）','number',''],['lnLtv','貸款成數（%）','number',80],['lnPlan','貸款方案','select','青安3.0＋一般首購',['青安3.0＋一般首購','僅青安3.0','一般首購','第二戶／換屋']],
 ['lnFamily','青安家庭類型','select','一般家庭（1,000萬）',['一般家庭（1,000萬）','新婚家庭（1,200萬）','育兒家庭（1,500萬）']],['lnCity','房屋所在縣市（青安總價上限）','select','依物件縣市',['依物件縣市','臺北市（3,500萬）','新北市、新竹縣市（2,500萬）','其他縣市（2,000萬）']],
 ['lnAge','借款人年齡','number',35],['lnIncome','借款人年所得（萬元）','number',120],['lnNoHome','本人、配偶及未成年子女名下無自有住宅','check',true],
 ['lnYears','貸款年限（年）','number',40],['lnGrace','寬限期（年，青安最長 5 年）','number',3],['lnQaRate','青安契約利率（第 7 年起，%）','number',2.275],
 ['lnRate1','一般首購利率（%）','number',2.55],['lnRate2','第二戶／換屋利率（%）','number',3],['lnMonthly','家庭月收入（元，計算負擔比）','number',90000]];
-const ALL=[...PROP,...FILT,...PARK,...INC,...FIN,...SALE,...HL,...LV,...DT,...LN];
+const ALL=[...PROP,...FILT,...PARK,...INC,...FIN,...SALE,...HL,...LV,...DT,...LN,...WM];
 const DEF=Object.fromEntries(ALL.map(f=>[f[0],f[3]]));DEF.lejuUrl='';DEF.unit='㎡';DEF.fProj='民生1號院';
 const freshState=()=>({v:{...DEF},comps:null,moi:{text:DEMO_MOI,demo:true},map:[],leju:[],gpt:null});
 let S;try{S=JSON.parse(localStorage.getItem('apprDash')||'null')}catch(e){S=null}
-if(!S||!S.v||S.ver!==3)S=freshState();S.ver=3;for(const k in DEF)if(!(k in S.v))S.v[k]=DEF[k];
+if(!S||!S.v||S.ver!==3)S=freshState();S.ver=3;for(const k in DEF)if(!(k in S.v))S.v[k]=DEF[k];S.v.city=normCity(S.v.city);
 for(const k of['map','leju'])if(!Array.isArray(S[k]))S[k]=[];if(!S.moi)S.moi={text:'',demo:false};
 let ROWS=[],FILTERED=[],CSVROWS=[],report='A';
 const save=()=>{try{localStorage.setItem('apprDash',JSON.stringify(S))}catch(e){toast('本機儲存空間不足，請匯出案件檔')}};
@@ -364,19 +386,23 @@ const save=()=>{try{localStorage.setItem('apprDash',JSON.stringify(S))}catch(e){
 const AREA=new Set(['landArea','bMain','bAux','bCommon']);const unitPing=()=>S.v.unit==='坪';
 const r2=x=>{const n=Math.round(num(x)*100)/100;return n?String(n):''};
 const convTxt=k=>{const m=num(S.v[k]);return unitPing()?`＝ ${r2(m)} ㎡`:`≈ ${r2(m/PING)} 坪`};
+const distOpts=()=>{const L=TW[normCity(S.v.city)]||[],d=String(S.v.district||'');return(d&&!L.includes(d)?[d,...L]:L).map(x=>`<option${x===d?' selected':''}>${esc(x)}</option>`).join('')};
+const syncCity=()=>{S.v.city=normCity(S.v.city);const L=TW[S.v.city]||[];if(L.length&&!L.includes(S.v.district))S.v.district=L[0];const sc=$('#s_city'),sd=$('#s_district');if(sc)sc.value=S.v.city;if(sd)sd.innerHTML=distOpts()};
 function field(f){const[k,l0,t,,o]=f;let v=S.v[k],l=l0;
 if(AREA.has(k)){l=l0.replace('（㎡）',unitPing()?'（坪）':'（㎡）');v=unitPing()?r2(num(v)/PING):r2(v);
 return`<label>${esc(l)}<input type="number" data-k="${k}" data-area="1" id="i_${k}" value="${esc(v)}" inputmode="decimal" step="any"><span class="conv" id="cv_${k}">${esc(convTxt(k))}</span></label>`}
+if(t==='city'){const c=normCity(v);const cs=Object.keys(TW);return`<label>${esc(l)}<select data-k="${k}" id="s_${k}">${(cs.includes(c)?cs:[c,...cs]).map(x=>`<option${x===c?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`}
+if(t==='dist')return`<label>${esc(l)}<select data-k="${k}" id="s_${k}">${distOpts()}</select></label>`;
 if(t==='check')return`<label class="chk${l.length>16?' wide':''}"><input type="checkbox" data-k="${k}"${v?' checked':''}>${esc(l)}</label>`;
 if(t==='area')return`<label class="wide">${esc(l)}<textarea data-k="${k}">${esc(v)}</textarea></label>`;
 if(t==='select')return`<label>${esc(l)}<select data-k="${k}" id="s_${k}">${(o||[]).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
 return`<label>${esc(l)}<input type="${t}" data-k="${k}" id="i_${k}" value="${esc(v)}"${t==='number'?' inputmode="decimal" step="any"':''}${k==='fProj'?' list="projList" autocomplete="off"':''}></label>`}
 $('#fProp').innerHTML=PROP.map(field).join('');
-const setUnitBtns=()=>{for(const b of document.querySelectorAll('.seg [data-unit]'))b.setAttribute('aria-pressed',String((S.v.unit||'㎡')===b.dataset.unit))};setUnitBtns();
-document.querySelector('.seg').addEventListener('click',e=>{const u=e.target.closest('[data-unit]')?.dataset.unit;if(!u||u===S.v.unit)return;S.v.unit=u;$('#fProp').innerHTML=PROP.map(field).join('');setUnitBtns();save();toast('面積改以「'+(u==='坪'?'坪':'平方公尺')+'」顯示')});$('#fFilt').innerHTML=FILT.map(field).join('')+'<datalist id="projList"></datalist>';$('#fPark').innerHTML=PARK.map(field).join('');
-$('#fInc').innerHTML=INC.map(field).join('');$('#fFinal').innerHTML=FIN.map(field).join('');$('#fSale').innerHTML=SALE.filter(f=>SALE_SHOW.includes(f[0])).map(field).join('');$('#fHl').innerHTML=HL.map(field).join('');$('#fLv').innerHTML=LV.map(field).join('');$('#fDt').innerHTML=DT.map(field).join('');$('#fLn').innerHTML=LN.map(field).join('');
+const setUnitBtns=()=>{for(const b of document.querySelectorAll('#unitSeg [data-unit]'))b.setAttribute('aria-pressed',String((S.v.unit||'㎡')===b.dataset.unit))};setUnitBtns();
+$('#unitSeg').addEventListener('click',e=>{const u=e.target.closest('[data-unit]')?.dataset.unit;if(!u||u===S.v.unit)return;S.v.unit=u;$('#fProp').innerHTML=PROP.map(field).join('');setUnitBtns();save();toast('面積改以「'+(u==='坪'?'坪':'平方公尺')+'」顯示')});$('#fFilt').innerHTML=FILT.map(field).join('')+'<datalist id="projList"></datalist>';$('#fPark').innerHTML=PARK.map(field).join('');
+$('#fInc').innerHTML=INC.map(field).join('');$('#fFinal').innerHTML=FIN.map(field).join('');$('#fSale').innerHTML=SALE.filter(f=>SALE_SHOW.includes(f[0])).map(field).join('');$('#fHl').innerHTML=HL.map(field).join('');$('#fLv').innerHTML=LV.map(field).join('');$('#fDt').innerHTML=DT.map(field).join('');$('#fLn').innerHTML=LN.map(field).join('');$('#fWm').innerHTML=WM.map(field).join('');
 const REFILTER=new Set(['fProj','fDist','fType','fMonths','fAge','fArea','fExcl','parkMode','parkPrice','parkArea','built','bMain','bAux','bCommon','priceDate']);
-const onField=e=>{const k=e.target.dataset.k;if(!k)return;S.v[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.dataset.area){S.v[k]=unitPing()?num(e.target.value)*PING:num(e.target.value);const c=$('#cv_'+k);if(c)c.textContent=convTxt(k)}if(REFILTER.has(k)){derive();applyFilter()}update()};
+const onField=e=>{const k=e.target.dataset.k;if(!k)return;S.v[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='city')syncCity();if(e.target.dataset.area){S.v[k]=unitPing()?num(e.target.value)*PING:num(e.target.value);const c=$('#cv_'+k);if(c)c.textContent=convTxt(k)}if(REFILTER.has(k)){derive();applyFilter()}update()};
 document.addEventListener('input',onField);document.addEventListener('change',e=>{if(e.target.type==='checkbox'||e.target.tagName==='SELECT')onField(e)});
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{
 for(const x of document.querySelectorAll('.tabs button'))x.setAttribute('aria-selected',x===b);
@@ -399,7 +425,7 @@ return{at:meta[1]||'',url:meta[2]||'',recs:out}}
 function moiToRow(o,i){const dt=roc(o['交易日期']);const total=num(o['總價元']);let area=num(o['總面積']);if(o['面積單位']==='1')area=area/PING;
 const t=o['交易標的']||'';const park=/車位/.test(t);let cp=num(o['車位總價']);if(cp&&cp<1e5)cp*=1e4;const fl=String(o['樓別樓高']||'').split('/');
 return{id:'M'+(i+1),no:i+1,src:'moi',proj:o['社區']||'',addr:o['門牌']||'',dist:distOf(o['門牌']),date:iso(dt),t:dt?+dt:0,floor:cnNum(fl[0]),floors:cnNum(fl[1]),
-pUnit:num(o['單價'])?(o['面積單位']==='1'?num(o['單價'])*PING:num(o['單價']))/1e4:0,btype:o['型態']||'',age:o['屋齡']===''?null:num(o['屋齡']),ping:area,total,cp,park,layout:o['格局']||'',ratio:o['主建物佔比']||'',use:o['主要用途']||'',target:t,note:o['備註']||'',kind:o['類別']||''}}
+pUnit:num(o['單價'])?(o['面積單位']==='1'?num(o['單價'])*PING:num(o['單價']))/1e4:0,btype:o['型態']||'',age:o['屋齡']===''?null:num(o['屋齡']),ping:area,total,cp,park,layout:o['格局']||'',city:CITYCODE[String(o['縣市']||'').trim()]||'',ratio:o['主建物佔比']||'',use:o['主要用途']||'',target:t,note:o['備註']||'',kind:o['類別']||''}}
 
 /* open-data CSV */
 function parseCSV(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
@@ -533,7 +559,7 @@ renderTax(R);renderLoan(R);renderPaper();save();if(full){renderComp();renderDash
 const BM=`javascript:(()=>{let w0=null;for(const w of [window,...Array.from(window.frames)]){try{if(w.common&&w.common.currentJson&&w.common.currentJson.length){w0=w;break}}catch(e){}}if(!w0){alert('找不到查詢結果：請先在內政部實價登錄網站完成查詢，再點這個書籤');return}const d=w0.common.currentJson;const K=[['a','門牌'],['bn','社區'],['tp','總價元'],['e','交易日期'],['p','單價'],['s','總面積'],['unit','面積單位'],['bs','主建物佔比'],['b','型態'],['g','屋齡'],['f','樓別樓高'],['pu','主要用途'],['t','交易標的'],['v','格局'],['cp','車位總價'],['m','管理組織'],['el','電梯'],['note','備註'],['city','縣市'],['town','鄉鎮'],['type','類別']];const c=v=>String(v==null?'':v).replace(/[\\t\\r\\n]+/g,' ').trim();const L=['#MOI-LVR\\t'+new Date().toISOString()+'\\t'+w0.location.href.split('?')[0],K.map(k=>k[1]).join('\\t'),...d.map(o=>K.map(([k])=>k==='a'?c(String(o.a||'').split('#').pop()):c(o[k])).join('\\t'))];const txt=L.join('\\n');const doc=w0.document;const ta=doc.createElement('textarea');ta.value=txt;doc.body.appendChild(ta);ta.select();let ok=false;try{ok=doc.execCommand('copy')}catch(e){}ta.remove();if(ok)w0.alert('已複製 '+d.length+' 筆內政部實價登錄資料，請回估價 App 貼上');else w0.prompt('請全選複製以下內容',txt)})()`;
 $('#bm').href=BM;$('#bm').addEventListener('click',e=>{e.preventDefault();toast('請把這個按鈕拖到書籤列，或用「複製書籤程式」')});
 $('#bmCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(BM);toast('已複製。新增書籤時，把網址欄改成貼上的內容')}catch(e){toast('無法複製，請手動選取')}});
-$('#moiLoad').addEventListener('click',()=>{try{const app=$('#moiAppend').checked;const rows=loadMOI($('#moiPaste').value,app);if(!app){S.comps=[]}const p=rows[0].proj;if(p&&!app){S.v.fProj=p;S.v.proj=p;S.v.district=rows[0].dist||S.v.district;$('#i_proj').value=p;$('#i_district').value=S.v.district}
+$('#moiLoad').addEventListener('click',()=>{try{const app=$('#moiAppend').checked;const rows=loadMOI($('#moiPaste').value,app);if(!app){S.comps=[]}const p=rows[0].proj;if(p&&!app){S.v.fProj=p;S.v.proj=p;if(rows[0].city)S.v.city=rows[0].city;S.v.district=rows[0].dist||S.v.district;$('#i_proj').value=p;syncCity();if(rows[0].dist&&(TW[S.v.city]||[]).includes(rows[0].dist)){S.v.district=rows[0].dist;$('#s_district').innerHTML=distOpts()}}
 derive();fillSelects();applyFilter();if(!app)autoPick();renderRows();update();$('#moiPaste').value='';$('#moiMsg').textContent=`已帶入 ${rows.length} 筆${p?'「'+p+'」':''}內政部資料。`;toast('已帶入內政部資料')}catch(err){$('#moiMsg').textContent=err.message}});
 
 /* ---------- ChatGPT: narrative only ---------- */
@@ -703,7 +729,8 @@ const saveFile=async(name,blob)=>{if(DL){try{await DL.save({filename:name,data:b
 if(IN_CLAUDE){toast('此環境無法下載檔案，請用「複製」功能');return}
 const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('已下載：'+name)};
 const safe=s=>String(s||'物件').replace(/[\\/:*?"<>|]/g,'_');
-const wordDoc=()=>`<html><head><meta charset="utf-8"><style>body{font-family:"Noto Serif TC","PMingLiU",serif;font-size:12pt;line-height:1.7}h1{text-align:center;font-size:18pt}h2{font-size:14pt;border-bottom:1px solid #999}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 6px;font-size:10.5pt}th{background:#eef1f8}.c{text-align:center}</style></head><body>${$('#paper').innerHTML}</body></html>`;
+const wmLine=()=>{const w=wmCfg();const t=[w.text,w.time].filter(Boolean).join('　');return t?`<p style="color:#9a9a9a;font-size:9pt;text-align:right;margin:0">${esc(t)}</p>`:''};
+const wordDoc=()=>`<html><head><meta charset="utf-8"><style>body{font-family:"Noto Serif TC","PMingLiU",serif;font-size:12pt;line-height:1.7}h1{text-align:center;font-size:18pt}h2{font-size:14pt;border-bottom:1px solid #999}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 6px;font-size:10.5pt}th{background:#eef1f8}.c{text-align:center}</style></head><body>${wmLine()}${$('#paper').innerHTML}${wmLine()}</body></html>`;
 $('#dl').addEventListener('click',()=>{saveFile((report==='A'?'不動產估價報告書':'委託銷售報告書')+'_'+safe(S.v.proj||S.v.addr)+'.doc',new Blob([String.fromCharCode(0xFEFF)+wordDoc()],{type:'application/msword'}))});
 $('#pr').addEventListener('click',()=>window.print());
 $('#copy').addEventListener('click',async()=>{const html=$('#paper').innerHTML,text=$('#paper').innerText;try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);toast('已複製，可貼到 Word')}catch(e){try{await navigator.clipboard.writeText(text);toast('已複製純文字')}catch(e2){toast('無法複製，請手動選取')}}});
@@ -711,6 +738,76 @@ function canvaData(){const R=calc(),v=S.v,M=mkt();return[['案件名稱',(v.proj
 ['成交筆數',M?M.n:0],['單價中位數',M?M.med.toFixed(2):''],['單價區間',M?`${M.lo.toFixed(2)}–${M.hi.toFixed(2)}`:''],['最高單價',M?M.max.toFixed(2):''],['最低單價',M?M.min.toFixed(2):''],['資料來源',srcLine().replace(/<[^>]+>/g,'')],['經紀人',v.agent],['公司',v.company]]}
 $('#canvaCsv').addEventListener('click',()=>{const d=canvaData();const q=x=>`"${String(x??'').replace(/"/g,'""')}"`;saveFile('Canva資料_'+safe(S.v.proj||S.v.addr)+'.csv',new Blob([String.fromCharCode(0xFEFF)+d.map(r=>q(r[0])).join(',')+'\n'+d.map(r=>q(r[1])).join(',')],{type:'text/csv'}))});
 $('#canvaTxt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(canvaData().map(r=>r[0]+'：'+r[1]).join('\n'));toast('已複製報表文字')}catch(e){toast('無法複製')}});
+
+
+/* ---------- v3.4：字級 ---------- */
+const FSL=[85,100,115,130,150];let fsI=Math.max(0,FSL.indexOf(+(localStorage.getItem('apprFont')||100)));if(fsI<0)fsI=1;
+const applyFs=()=>{const z=FSL[fsI];document.documentElement.style.zoom=z===100?'':String(z/100);$('#fsVal').textContent=z+'%';try{localStorage.setItem('apprFont',z)}catch(e){}
+for(const b of document.querySelectorAll('.fontctl [data-fs]'))b.disabled=(b.dataset.fs<0&&fsI===0)||(b.dataset.fs>0&&fsI===FSL.length-1);setTimeout(()=>{try{draw();drawLoan()}catch(e){}},30)};
+document.querySelector('.fontctl').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;fsI=Math.min(FSL.length-1,Math.max(0,fsI+ +b.dataset.fs));applyFs();toast('字體 '+FSL[fsI]+'%')});
+applyFs();
+
+/* ---------- v3.4：稅費分頁 ---------- */
+let taxTab='hl';
+$('#taxSeg').addEventListener('click',e=>{const b=e.target.closest('[data-tax]');if(!b)return;taxTab=b.dataset.tax;
+for(const x of document.querySelectorAll('#taxSeg [data-tax]'))x.setAttribute('aria-pressed',String(x===b));
+for(const c of document.querySelectorAll('#p7 [data-taxcard]'))c.classList.toggle('on',c.dataset.taxcard===taxTab)});
+
+/* ---------- v3.4：浮水印、製成時間 ---------- */
+const p2=n=>String(n).padStart(2,'0');
+const wmCfg=()=>{const v=S.v;let d=v.wmAt?new Date(v.wmAt):new Date();if(isNaN(d))d=new Date();
+return{text:String(v.wmText||'').trim(),alpha:{'淡':.08,'中':.14,'深':.22}[v.wmLevel]||.08,
+time:v.wmTime?`製成時間：民國 ${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日 ${p2(d.getHours())}:${p2(d.getMinutes())}`:'',stamp:`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}`}};
+const rName=()=>report==='A'?'不動產估價報告書':'委託銷售報告書';
+const pdfName=()=>rName()+'_'+safe(S.v.proj||S.v.addr)+'_'+wmCfg().stamp+'.pdf';
+window.addEventListener('beforeprint',()=>{const w=wmCfg();const pw=$('#pwm');pw.innerHTML='';if(w.text){let s='';for(let y=-100;y<1500;y+=190)for(let x=-200;x<1100;x+=330)s+=`<span style="left:${x+(y/190%2?160:0)}px;top:${y}px;opacity:${w.alpha}">${esc(w.text)}</span>`;pw.innerHTML=s}$('#ptime').textContent=w.time});
+
+/* ---------- v3.4：PDF（html2canvas 轉圖，自製 PDF 封裝，不需中文字型檔） ---------- */
+const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error(src))};document.head.appendChild(s)});
+async function needH2C(){if(window.html2canvas)return;for(const u of['lib/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js']){try{await loadJS(u);if(window.html2canvas)return}catch(e){}}throw new Error('無法載入 PDF 元件，請連上網路後再試一次')}
+function buildPDF(imgs){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+push(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));const obj=(id,body)=>{offs[id]=len;push(id+' 0 obj\n'+body+'\nendobj\n')};
+const n=imgs.length;obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${imgs.map((_,i)=>(3+3*i)+' 0 R').join(' ')}] /Count ${n} >>`);
+imgs.forEach((im,i)=>{const p=3+3*i;obj(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im${i} ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`);
+const cs=`q 595.28 0 0 841.89 0 0 cm /Im${i} Do Q`;obj(p+1,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+offs[p+2]=len;push(`${p+2} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`);push(im.bytes);push('\nendstream\nendobj\n')});
+const xr=len,tot=3+3*n;let x=`xref\n0 ${tot}\n0000000000 65535 f \n`;for(let i=1;i<tot;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';push(x+`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+return new Blob(parts,{type:'application/pdf'})}
+async function makePDF(){renderPaper();await needH2C();const W=794,root=document.documentElement,z0=root.style.zoom;root.style.zoom='';
+const host=document.createElement('div');host.setAttribute('aria-hidden','true');host.id='__pdfhost';host.style.cssText=`position:absolute;left:-${W+400}px;top:0;width:${W}px;background:#fff`;
+const pp=$('#paper').cloneNode(true);pp.removeAttribute('id');pp.style.cssText=`max-width:none;width:${W}px;margin:0;box-shadow:none;border:0;border-radius:0;padding:4px 64px 12px;box-sizing:border-box;background:#fff`;
+host.appendChild(pp);document.body.appendChild(host);
+try{try{await document.fonts.ready}catch(e){}
+const top=pp.getBoundingClientRect().top,H=pp.offsetHeight;const cuts=[...new Set([...pp.querySelectorAll('h1,h2,h3,p,tr,li,table,div,br')].map(el=>Math.round(el.getBoundingClientRect().bottom-top)))].filter(c=>c>0&&c<H).sort((a,b)=>a-b);
+const SC=Math.max(1,Math.min(2,Math.sqrt(14e6/(W*H))));
+const cv=await html2canvas(pp,{scale:SC,backgroundColor:'#ffffff',logging:false,useCORS:true,windowWidth:W,scrollX:0,scrollY:0,x:0,y:0,onclone:d=>{const c=d.getElementById('__pdfhost');if(c){c.style.left='0px';c.style.top='0px';c.style.position='absolute';c.style.zIndex='99999'}d.documentElement.style.zoom=''}});
+const pw=cv.width,ph=Math.round(pw*297/210),mT=Math.round(52*SC),mB=Math.round(58*SC),avail=ph-mT-mB,cp=cuts.map(c=>Math.round(c*SC));
+const pages=[];let y=0;while(cv.height-y>Math.round(40*SC)){const lim=y+avail;let end=lim;if(lim>=cv.height)end=cv.height;else{let best=0;for(const c of cp)if(c>y+avail*.35&&c<=lim)best=c;if(best)end=best}pages.push([y,end]);y=end}
+const w=wmCfg(),imgs=[];
+for(let i=0;i<pages.length;i++){const[y0,y1]=pages[i];const pc=document.createElement('canvas');pc.width=pw;pc.height=ph;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pw,ph);
+g.drawImage(cv,0,y0,pw,y1-y0,0,mT,pw,y1-y0);
+if(w.text){g.save();g.globalAlpha=w.alpha;g.fillStyle='#000';g.font=`700 ${Math.round(30*SC)}px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+const sx=Math.round(330*SC),sy=Math.round(200*SC);let r=0;for(let yy=-sy;yy<ph+sy;yy+=sy,r++)for(let xx=-sx+(r%2?sx/2:0);xx<pw+sx;xx+=sx){g.save();g.translate(xx,yy);g.rotate(-Math.PI/6);g.fillText(w.text,0,0);g.restore()}g.restore()}
+g.fillStyle='#777';g.font=`${Math.round(10.5*SC)}px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif`;g.textBaseline='alphabetic';const fy=ph-Math.round(26*SC),mx=Math.round(64*SC);
+g.strokeStyle='#ddd';g.lineWidth=Math.max(1,SC*.6);g.beginPath();g.moveTo(mx,fy-Math.round(14*SC));g.lineTo(pw-mx,fy-Math.round(14*SC));g.stroke();
+g.textAlign='left';g.fillText(w.time||rName(),mx,fy);g.textAlign='right';g.fillText(`第 ${i+1} / ${pages.length} 頁`,pw-mx,fy);
+const d=pc.toDataURL('image/jpeg',.88);const bs=atob(d.split(',')[1]);const u=new Uint8Array(bs.length);for(let k=0;k<bs.length;k++)u[k]=bs.charCodeAt(k);imgs.push({w:pw,h:ph,bytes:u})}
+return buildPDF(imgs)}finally{host.remove();root.style.zoom=z0}}
+let busy=false;
+$('#pdf').addEventListener('click',async()=>{if(busy)return;busy=true;toast('正在製作 PDF…');try{const b=await makePDF();await saveFile(pdfName(),b)}catch(e){toast(e.message||'PDF 製作失敗')}finally{busy=false}});
+
+/* ---------- v3.4：LINE ---------- */
+const lineText=()=>{const R=calc(),v=S.v,w=wmCfg();return[`【${rName()}】`,`${v.city}${v.district}${v.proj?' '+v.proj:''}`,v.addr,
+report==='A'?`估價金額：${wan(R.final)}元（約 ${(R.final/R.ping/1e4).toFixed(2)} 萬／坪）`:`建議開價：${wan(R.list)}元；屋主預估實拿：${wan(R.netOwner)}元`,
+report==='A'?`價格日期：${v.priceDate}`:`估價金額：${wan(R.final)}元`,w.time,[v.company,v.agent].filter(Boolean).join(' ')].filter(Boolean).join('\n')};
+const openURL=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+$('#lineSend').addEventListener('click',async()=>{if(busy)return;busy=true;toast('正在製作 PDF…');try{const b=await makePDF(),name=pdfName();
+const f=new File([b],name,{type:'application/pdf'});
+if(navigator.canShare&&navigator.share){let can=false;try{can=navigator.canShare({files:[f]})}catch(e){}
+if(can){try{await navigator.share({files:[f],title:name});toast('請在分享選單選擇 LINE');return}catch(e){if(e&&e.name==='AbortError')return}}}
+await saveFile(name,b);openURL('https://line.me/R/share?text='+encodeURIComponent(lineText()+'\n（PDF 已存到本機，請在 LINE 對話按「＋」附加檔案）'))}
+catch(e){toast(e.message||'無法傳送')}finally{busy=false}});
+$('#lineTxt').addEventListener('click',()=>openURL('https://line.me/R/share?text='+encodeURIComponent(lineText())));
 
 /* ---------- case file / install ---------- */
 $('#exp').addEventListener('click',()=>{saveFile('案件_'+safe(S.v.proj||S.v.addr)+'_'+today+'.json',new Blob([JSON.stringify({app:'appraisal-dashboard',ver:3,saved:new Date().toISOString(),data:S})],{type:'application/json'}))});
