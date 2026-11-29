@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>估價儀表板 手機平板通用版</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3b63">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="估價儀表板">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE: a calm, exact Japanese office tool (和風事務), every figure traceable to its source.
+   IDEA: a 和紙 ledger written in 紺 ink, with a 朱 hanko seal on the one result that matters.
+   PICTURE: the overview dashboard: KPI strip, transaction scatter, floor-price ladder, trust panel; calculators show big result tiles.
+   COLOUR and TYPE: 生成り #f5f0e6 ground, 紙 #fffdf8 cards, 墨 #2b2925 text, 紺 #1f3b63 buttons, 朱 #c4492f result, 山吹 #d49a1e subject; 明朝 Noto Serif TC titles, Noto Sans TC body.
+   LAYOUT: header with 青海波 wave band and seal, button-style tabs, 12-column card grid that stacks below 900px. */
+:root{color-scheme:light;--bg:#f5f0e6;--panel:#fffdf8;--line:#e3d9c4;--ink:#2b2925;--mute:#6d665a;--teal:#1f3b63;--blue:#1f3b63;--blue2:#2c5288;--deep:#142a48;--yel:#c4492f;--red:#c4492f;--in:#ffffff;--ok:#5f7f3e;--gold:#d49a1e;--wash:#faf6ec}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font:700 clamp(26px,3.4vw,38px)/1.15 "Noto Serif TC","Noto Sans TC","Microsoft JhengHei",serif;margin:0;letter-spacing:.04em;text-wrap:balance}
+h2{font:700 20px/1.3 "Noto Serif TC","Noto Sans TC",serif;margin:0 0 12px;letter-spacing:.03em}
+h3{font:700 17px/1.4 "Noto Serif TC","Noto Sans TC",serif;margin:0 0 10px}
+.card>h2::before,.card>h3::before,.card h3:first-child::before{content:"";display:inline-block;width:8px;height:8px;background:var(--red);margin:0 10px 3px 0;vertical-align:middle}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+header.band{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%231f3b63' stroke-opacity='.10' stroke-width='1.2'%3E%3Ccircle cx='24' cy='24' r='22'/%3E%3Ccircle cx='24' cy='24' r='16'/%3E%3Ccircle cx='24' cy='24' r='10'/%3E%3Ccircle cx='0' cy='24' r='22'/%3E%3Ccircle cx='0' cy='24' r='16'/%3E%3Ccircle cx='0' cy='24' r='10'/%3E%3Ccircle cx='48' cy='24' r='22'/%3E%3Ccircle cx='48' cy='24' r='16'/%3E%3Ccircle cx='48' cy='24' r='10'/%3E%3C/g%3E%3C/svg%3E") repeat-x right bottom/48px 24px;border-top:6px solid var(--blue);border-bottom:1px solid var(--line);padding-bottom:30px}
+.title{display:flex;align-items:center;gap:14px}
+.seal{flex:none;display:grid;place-items:center;width:46px;height:46px;background:var(--red);color:#fffdf8;font:700 24px "Noto Serif TC",serif;border-radius:6px;transform:rotate(-5deg);box-shadow:inset 0 0 0 2px #fffdf8}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:8px;padding:12px 16px}
+.kpi.main{border-left-color:var(--red)}
+.kpi b{display:block;font:700 clamp(22px,2.6vw,32px)/1.2 "Noto Serif TC","Noto Sans TC",serif;white-space:nowrap}
+.kpi.main b{color:var(--red)}
+.kpi span{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{flex:none;background:var(--panel);border:1.5px solid var(--line);border-radius:8px;color:var(--ink);font:600 15px "Noto Sans TC","Microsoft JhengHei",sans-serif;padding:10px 16px;min-height:44px;cursor:pointer;transition:border-color .15s}
+.tabs button:hover{border-color:var(--blue)}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 0 var(--deep)}
+.panel{display:none}.panel.on{display:block}
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:900px){.dash>*{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 1px 0 #ebe2cf}
+.card+.card{margin-top:14px}.dash .card+.card{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+label.wide{grid-column:1/-1}
+input,select,textarea{font:16px "Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--in);border:1.5px solid var(--line);border-radius:8px;padding:10px 11px;min-height:44px;width:100%}
+input:hover,select:hover,textarea:hover{border-color:#cdbfa3}
+textarea{min-height:90px;resize:vertical;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #e9b44c;outline-offset:2px}
+label.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink)}
+label.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:#fff;border:1.5px solid var(--deep);border-radius:8px;font:700 15px "Noto Sans TC","Microsoft JhengHei",sans-serif;padding:10px 18px;min-height:46px;cursor:pointer;text-decoration:none;box-shadow:0 3px 0 var(--deep);transition:background .15s,transform .05s,box-shadow .05s;white-space:nowrap}
+.btn:hover{background:var(--blue2)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--deep)}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue);box-shadow:0 3px 0 #d5cab2}
+.btn.ghost:hover{background:#eef2f8}
+.btn.ghost:active{box-shadow:0 1px 0 #d5cab2}
+.btn.danger{background:#fff;color:var(--red);border-color:var(--red);box-shadow:0 3px 0 #e8c3b8}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:13px;box-shadow:0 2px 0 #d5cab2}
+.btn svg{width:18px;height:18px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--blue);border-radius:8px;overflow:hidden;box-shadow:0 3px 0 #d5cab2}
+.seg button{background:#fff;color:var(--blue);border:0;font:700 15px "Noto Sans TC","Microsoft JhengHei",sans-serif;padding:9px 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--blue)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.conv{font-size:13px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.warn{color:#a3361f;font-size:14px;margin:6px 0}.warn::before{content:"⚠ ";color:var(--red)}
+.good{color:var(--ok);font-size:14px;margin:6px 0}.good::before{content:"✓ "}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap;background:#fff}
+.pill.moi{border-color:var(--blue);color:var(--blue);background:#eef2f8}.pill.park{border-color:#a9b4cc;color:#3a4e74;background:#f1f3f8}.pill.sp{border-color:#e2a594;color:#a3361f;background:#fbefe9}.pill.ok{border-color:#a9bf8f;color:var(--ok);background:#f1f5ea}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;white-space:nowrap;background:var(--wash)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input{min-height:38px;padding:6px 8px;width:74px;text-align:right}
+tr.sel td{background:#fbeee6}tr.off td{opacity:.55}
+.scroll{overflow-x:auto}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.sm{min-height:220px}
+.ladder{display:grid;gap:6px}
+.ladder .r{display:grid;grid-template-columns:3.6em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13px}
+.ladder .bar{height:18px;border-radius:3px;background:var(--blue)}.ladder .bar.park{background:repeating-linear-gradient(45deg,#c6cfe0 0 6px,#a3b0cb 6px 12px)}.ladder .bar.subj{background:var(--gold)}
+.trust div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.trust div:last-child{border:0}
+.drop{border:1.5px dashed #cdbfa3;border-radius:10px;padding:16px;background:var(--wash)}
+.drop.hot{border-color:var(--blue);background:#eef2f8}
+.steps{margin:0 0 12px;padding-left:1.3em}.steps li{margin:4px 0}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.out div{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.out span{font-size:13px;color:var(--mute)}
+.out b{display:block;font:700 22px/1.3 "Noto Serif TC","Noto Sans TC",serif;white-space:nowrap}
+.out div.hl{background:#fbeee6;border-color:#e8b9a8}.out div.hl b{color:var(--red)}
+.elig{display:grid;gap:4px;margin:8px 0;font-size:14px}
+.elig .y::before{content:"✓ ";color:var(--ok);font-weight:700}.elig .x::before{content:"✗ ";color:var(--red);font-weight:700}
+.paper{background:#fff;color:#1b1f2a;border-radius:4px;padding:clamp(20px,5vw,56px);max-width:860px;margin:14px auto 0;font:15px/1.75 "Noto Serif TC","Noto Sans TC","Microsoft JhengHei","PMingLiU",serif;box-shadow:0 6px 24px #6d5f4122;border:1px solid var(--line)}
+.paper h1{font:700 26px/1.3 "Noto Serif TC",serif;text-align:center;margin:0 0 4px;color:#1b1f2a}
+.paper h2{font:700 18px/1.4 "Noto Serif TC",serif;margin:26px 0 8px;border-bottom:1px solid #c9cedd;padding-bottom:4px;color:#1b1f2a}
+.paper h2::before{display:none}
+.paper .c{text-align:center;color:#555;margin:0 0 18px}
+.paper table{font-size:14px;margin:6px 0 10px}
+.paper th,.paper td{border:1px solid #c9cedd;color:#1b1f2a;padding:6px 8px}
+.paper th{background:#eef1f8}
+.paper .big{font-size:20px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast,.btn,.tabs button{transition:none}}
+@media print{body{background:#fff}header,.tabs,.toast,.panel{display:none!important}#p6{display:block!important}#p6>:not(.paper){display:none!important}.band{padding:0}.paper{box-shadow:none;border:0;max-width:none;padding:0;margin:0}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.btn{width:100%}.row .btn{flex:1 1 auto}}
+
+/* ===== 手機／平板版 ===== */
+.tabs{display:none!important}
+header.band{padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left));background-size:36px 18px}
+h1{font-size:21px}.seal{width:36px;height:36px;font-size:19px}.title{gap:10px}
+.sub{font-size:13px}
+.kpis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;gap:10px;margin:14px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+.kpis .kpi{flex:0 0 46%;scroll-snap-align:start;padding:10px 12px}
+.kpi b{font-size:22px}.kpi span{font-size:12px}
+main.band{padding:14px max(12px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right))}
+.card{padding:14px}
+.grid{grid-template-columns:minmax(0,1fr)}
+.out{grid-template-columns:repeat(2,minmax(0,1fr))}.out b{font-size:18px}
+.fig{min-height:240px}
+.row .btn{flex:1 1 100%}
+.btn{min-height:50px;font-size:16px}
+.subnav{display:none;position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0 10px;margin:-6px 0 8px;border-bottom:1px solid var(--line)}
+.subnav.on{display:block}
+.subnav .seg{display:flex;width:100%}.subnav .seg button{flex:1;padding:8px 4px;font-size:15px}
+.mnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 16px #6d5f4118;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.mnav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;border-radius:10px;color:var(--mute);font:600 12px "Noto Sans TC","Microsoft JhengHei",sans-serif;padding:6px 2px;min-height:56px;cursor:pointer}
+.mnav button svg{width:24px;height:24px}
+.mnav button[aria-current=page]{color:#fff;background:var(--blue)}
+@media(min-width:700px){
+ header.band .wrap,main .wrap{max-width:960px}
+ .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 0;padding:0;overflow:visible}
+ .kpis .kpi{flex:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .out{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dash{grid-template-columns:repeat(2,minmax(0,1fr))}.dash>*{grid-column:auto}.dash>.s8,.dash>.s12{grid-column:1/-1}
+ .row .btn{flex:0 1 auto}
+ .mnav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,100%);bottom:12px;border:1px solid var(--line);border-radius:16px;padding:6px}
+ main.band{padding-bottom:110px}
+}
+@media(min-width:1024px){
+ header.band .wrap,main .wrap{max-width:1200px}
+ .out{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dash{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ header.band{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:10px}
+ h1{font-size:18px}.sub{display:none}.kpis{margin-top:8px}.kpis .kpi{flex-basis:30%;padding:6px 10px}.kpi b{font-size:18px}.kpi span:last-child{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mnav button{flex-direction:row;min-height:40px;gap:6px;font-size:13px}.mnav button svg{width:20px;height:20px}
+ main.band{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="title"><span class="seal" aria-hidden="true">估</span><h1 id="hTitle">估價・委託銷售儀表板</h1></div>
+<p class="sub" id="hSub"></p>
+<div class="kpis">
+<div class="kpi main"><span>估價金額</span><b id="kFinal">—</b><span id="kFinalS"></span></div>
+<div class="kpi"><span>建議開價</span><b id="kList">—</b><span id="kListS"></span></div>
+<div class="kpi"><span>屋主預估實拿</span><b id="kNet">—</b><span id="kNetS"></span></div>
+<div class="kpi"><span>社區成交單價中位數</span><b id="kMed">—</b><span id="kMedS"></span></div>
+</div></div></header>
+<nav class="tabs" role="tablist">
+<button role="tab" data-t="p0" aria-selected="true">總覽</button>
+<button role="tab" data-t="p1">實價資料</button>
+<button role="tab" data-t="p2">物件資料</button>
+<button role="tab" data-t="p3">估價計算</button>
+<button role="tab" data-t="p4">銷售試算</button>
+<button role="tab" data-t="p7">稅費試算</button>
+<button role="tab" data-t="p8">貸款試算</button>
+<button role="tab" data-t="p6">報告與匯出</button>
+</nav>
+<main class="band"><div class="wrap">
+<div class="subnav" id="calcNav"><div class="seg" role="group" aria-label="試算項目"><button type="button" data-go="p3">估價</button><button type="button" data-go="p4">銷售</button><button type="button" data-go="p7">稅費</button><button type="button" data-go="p8">貸款</button></div></div>
+
+
+<!-- 總覽 -->
+<section class="panel on" id="p0"><div class="dash">
+<div class="card s8"><div class="row" style="justify-content:space-between"><h3 style="margin:0">成交單價走勢</h3><span class="note" id="plotNote"></span></div>
+<div class="fig"><svg id="plot" role="img" aria-label="成交單價散布圖"></svg></div>
+<p class="note" style="margin:6px 0 0">實心點：納入計算；空心點：含車位未拆價或特殊交易，未納入；朱點：已選比較案例；金色虛線：比準單價。</p></div>
+<div class="card s4"><h3>資料可信度</h3><div class="trust" id="trust"></div></div>
+<div class="card s6"><h3>樓層價差（萬元／坪）</h3><div class="ladder" id="ladder"></div><p class="note" style="margin:8px 0 0">斜紋：含車位（單價含車位價與面積）；金色：勘估標的估價單價。</p></div>
+<div class="card s6"><h3>最近成交</h3><div class="scroll"><table class="stack" id="recent"></table></div></div>
+</div></section>
+
+<!-- 實價資料 -->
+<section class="panel" id="p1">
+<div class="card">
+<h2>1. 從內政部實價登錄帶入（以社區／建案名稱查詢）</h2>
+<ol class="steps note">
+<li>第一次使用：把下面的「抓取實價登錄」按鈕拖到瀏覽器書籤列（手機請用「複製書籤程式」建立書籤）。</li>
+<li>到 <a style="color:var(--teal)" href="https://lvr.land.moi.gov.tw/" target="_blank" rel="noopener">內政部不動產交易實價查詢服務網</a>，選縣市、鄉鎮市區，在「門牌／社區名稱」輸入建案名稱，按搜尋。</li>
+<li>查到結果後點書籤「抓取實價登錄」，所有筆數（不限第一頁）會複製到剪貼簿。</li>
+<li>回到這裡，貼到下方框內，按「帶入內政部資料」。</li></ol>
+<div class="row"><a class="btn" id="bm" href="#" draggable="true" data-ic="link">抓取實價登錄</a><button class="btn ghost" id="bmCopy" data-ic="copy">複製書籤程式</button></div>
+<label class="wide" style="margin-top:12px">貼上內政部資料<textarea id="moiPaste" placeholder="#MOI-LVR ..."></textarea></label>
+<div class="row" style="margin-top:10px"><button class="btn" id="moiLoad" data-ic="in">帶入內政部資料</button><label class="chk"><input type="checkbox" id="moiAppend">加到現有資料（不勾選則取代）</label><span class="note" id="moiMsg"></span></div>
+</div>
+<div class="card">
+<h2>2. ChatGPT 撰寫市場分析文字</h2>
+<p class="note">數字一律由本程式從內政部資料計算。ChatGPT 只拿到算好的統計與納入計算的成交明細，負責寫成給屋主看的分析文字；貼回後，程式會檢查文字裡每個數字是否都能在統計或明細中找到。</p>
+<div class="row"><button class="btn" id="gptCopy" data-ic="copy">複製給 ChatGPT 的指令與統計</button><a class="btn ghost" data-ic="ext" href="https://chatgpt.com/" target="_blank" rel="noopener">開啟 ChatGPT</a></div>
+<label class="wide" style="margin-top:12px">貼上 ChatGPT 寫的分析文字<textarea id="gptPaste"></textarea></label>
+<div class="row" style="margin-top:10px"><button class="btn" id="gptCheck" data-ic="check">檢查數字並採用</button><button class="btn danger" id="gptClear" data-ic="x">清除</button></div>
+<div id="gptOut"></div>
+</div>
+<div class="card">
+<h2>3. 篩選與比較案例</h2>
+<div class="grid" id="fFilt"></div>
+<div class="grid" style="margin-top:12px" id="fPark"></div>
+<div class="row" style="justify-content:space-between;margin-top:14px"><h3 style="margin:0">交易明細（勾選加入比較，建議 3 筆）</h3><span class="note" id="cnt"></span></div>
+<div class="scroll"><table class="stack" id="tRows"></table></div>
+</div>
+<details class="card"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700">其他來源：內政部開放資料 CSV、樂居網參考資料、社區對照表</summary>
+<h3 style="margin-top:14px">內政部開放資料 CSV（大範圍行情用）</h3>
+<div class="drop" id="drop"><div class="row"><label class="btn ghost" data-ic="up" style="flex-direction:row">選擇 CSV 檔<input type="file" id="file" accept=".csv,text/csv" multiple hidden></label><span class="note">或拖放到此。<a style="color:var(--teal)" href="https://plvr.land.moi.gov.tw/DownloadOpenData" target="_blank" rel="noopener">下載開放資料</a>；成屋資料沒有社區名稱，請用對照表或改用上方查詢帶入。</span></div><p class="note" id="srcNote" style="margin:8px 0 0"></p></div>
+<h3 style="margin-top:18px">社區對照表（CSV 資料用：建案名稱 ↔ 門牌）</h3>
+<div class="scroll"><table id="tMap"></table></div>
+<div class="grid" style="margin-top:10px"><label>建案名稱<input id="mName"></label><label class="wide">門牌關鍵字（逗號分隔）<input id="mKeys" placeholder="中山一路1~30號"></label></div>
+<div class="row" style="margin-top:10px"><button class="btn ghost" id="mAdd" data-ic="plus">新增對照</button></div>
+<h3 style="margin-top:18px">樂居網參考資料（僅供參考，計算以內政部為準）</h3>
+<div class="row"><a class="btn ghost" data-ic="ext" id="lejuLink" href="https://www.leju.com.tw/" target="_blank" rel="noopener">到樂居網查這個建案</a></div>
+<div class="grid" style="margin-top:10px"><label class="wide">樂居社區頁網址<input data-k="lejuUrl" id="lejuUrl" placeholder="https://www.leju.com.tw/..." inputmode="url"></label>
+<label class="wide">貼上樂居成交表格（含標題列）<textarea id="lejuPaste"></textarea></label></div>
+<div class="row" style="margin-top:10px"><button class="btn ghost" id="lejuParse" data-ic="in">解析貼上內容</button><span class="note" id="lejuMsg"></span></div>
+<div class="scroll"><table class="stack" id="tLeju"></table></div>
+</details>
+</section>
+
+<!-- 物件資料 -->
+<section class="panel" id="p2"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">物件與案件資料</h2>
+<div class="row"><span class="note">面積單位</span><div class="seg" role="group" aria-label="面積單位"><button type="button" data-unit="㎡">平方公尺 ㎡</button><button type="button" data-unit="坪">坪</button></div></div></div>
+<div class="grid" id="fProp"></div><p class="note" style="margin:10px 0 0">切換單位只改變顯示方式，資料一律以平方公尺保存（1 坪 ＝ 3.305785 ㎡），估價與稅費計算不受影響。</p></div>
+<div class="card"><h3>案件檔：在不同裝置之間搬資料</h3><p class="note">資料存在這台裝置。換電腦或手機時，先匯出案件檔，再到另一台匯入（可用雲端硬碟或 LINE 傳給自己）。</p>
+<div class="row"><button class="btn" id="exp" data-ic="dl">匯出案件檔</button><label class="btn ghost" data-ic="up" style="flex-direction:row">匯入案件檔<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" id="install" hidden>安裝到這台裝置</button><button class="btn danger" id="reset" data-ic="x">清除並重設為範例</button></div>
+<p class="note" id="iosTip" hidden>iPhone／iPad：用 Safari 開啟，點「分享」→「加入主畫面」即可安裝。</p></div></section>
+
+<!-- 估價 -->
+<section class="panel" id="p3">
+<div class="card"><h2>一、比較法：調整與權重</h2><div class="scroll"><table id="tComp"></table></div><p id="compOut"></p><div id="compWarn"></div></div>
+<div class="card"><h2>二、收益法（直接資本化法）</h2><div class="grid" id="fInc"></div><p id="incOut"></p></div>
+<div class="card"><h2>三、價格決定</h2><div class="grid" id="fFinal"></div><p id="finOut"></p><div id="finWarn"></div></div>
+</section>
+
+<!-- 銷售 -->
+<section class="panel" id="p4"><div class="card"><h2>委託銷售與屋主淨拿試算</h2><div class="grid" id="fSale"></div></div>
+<div class="card"><div class="scroll"><table id="tNet"></table></div><div id="taxNote"></div></div></section>
+
+<!-- 稅費 -->
+<section class="panel" id="p7">
+<div class="card"><h2>房地合一稅試算（賣方）</h2>
+<p class="note">成交價取自「銷售試算」；土地漲價總數額可直接套用下方土地增值稅的試算結果。</p>
+<div class="grid" id="fHl"></div><div class="out" id="hlOut"></div><div id="hlNote"></div></div>
+<div class="card"><h2>土地增值稅試算（賣方）</h2>
+<p class="note">公告土地現值、前次移轉現值與物價指數可在地政事務所謄本、稅單或財政部公告查得。</p>
+<div class="grid" id="fLv"></div><div class="out" id="lvOut"></div><div id="lvNote"></div></div>
+<div class="card"><h2>契稅試算（買方）</h2>
+<p class="note">契稅只課房屋（建物）部分，以不動產評價委員會評定的標準價格計算，不是成交價。</p>
+<div class="grid" id="fDt"></div><div class="out" id="dtOut"></div></div>
+</section>
+
+<!-- 貸款 -->
+<section class="panel" id="p8">
+<div class="card"><h2>貸款試算：青安 3.0、一般首購、第二戶</h2>
+<p class="note">青安 3.0 利率採「3+3」補貼：第 1–3 年 1.775%、第 4 年 1.900%、第 5 年 2.025%、第 6 年 2.150%、第 7 年起回到契約利率（目前 2.275%）。實際核貸條件以承貸銀行為準。</p>
+<div class="grid" id="fLn"></div>
+<h3 style="margin-top:16px">青安 3.0 資格檢查</h3><div class="elig" id="lnElig"></div>
+<div class="out" id="lnOut"></div>
+<div class="fig sm"><svg id="lnPlot" role="img" aria-label="各年度月付金"></svg></div>
+<p class="note">長條為每年第一個月的月付金（青安＋一般房貸合計）；淺色為寬限期只繳利息。</p>
+<div class="scroll"><table id="lnTable"></table></div><div id="lnNote"></div></div>
+</section>
+
+<!-- 報告 -->
+<section class="panel" id="p6">
+<div class="card"><h3>匯出給 Canva 製作屋主版報表</h3><p class="note">「Canva 資料檔」是一列一案件的 CSV，可在 Canva 的「大量建立」帶入範本；「複製報表文字」可直接貼到 Canva 文字框。</p>
+<div class="row"><button class="btn" id="canvaCsv" data-ic="dl">下載 Canva 資料檔</button><button class="btn ghost" id="canvaTxt" data-ic="copy">複製報表文字</button></div></div>
+<div class="row" style="justify-content:space-between;margin-top:14px"><div class="row"><button class="btn" id="rA" data-ic="doc">估價報告書</button><button class="btn ghost" id="rB" data-ic="doc">委託銷售報告書</button></div>
+<div class="row"><button class="btn ghost" id="copy" data-ic="copy">複製報告</button><button class="btn ghost" id="pr" data-ic="print">列印／存 PDF</button><button class="btn" id="dl" data-ic="dl">下載 Word 檔</button></div></div>
+<p class="note">報告依各頁即時更新；稅費與法規門檻請以主管機關最新規定為準。</p>
+<article class="paper" id="paper"></article>
+</section>
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PING=3.305785;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/[,，\s]/g,''));return isFinite(n)?n:0};
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const wan=n=>(n/1e4).toLocaleString('zh-TW',{maximumFractionDigits:1})+' 萬';
+const today=new Date().toISOString().slice(0,10);
+const toast=t=>{const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>x.classList.remove('on'),2400)};
+const TYPES=['住宅大樓(11層含以上有電梯)','華廈(10層含以下有電梯)','公寓(5樓含以下無電梯)','透天厝','套房(1房1廳1衛)','店面(店鋪)','辦公商業大樓'];
+const SPECIAL=/親友|員工|共有人|特殊關係|急買|急賣|瑕疵|債權債務|增建|未登記|毛胚|凶|政府機關|法拍|含租約|土地及建物分別|僅車位/;
+const DEMO_MOI="#MOI-LVR\t2026-11-29T09:50:00Z\thttps://lvr.land.moi.gov.tw/jsp/list.jsp\n門牌\t社區\t總價元\t交易日期\t單價\t總面積\t面積單位\t主建物佔比\t型態\t屋齡\t樓別樓高\t主要用途\t交易標的\t格局\t車位總價\t管理組織\t電梯\t備註\t縣市\t鄉鎮\t類別\n新興區中山一路１６號二十四樓之３\t民生1號院\t10,000,000\t115/10/04\t434,916\t22.99\t2\t61.62%\t住宅大樓(11層含以上有電梯)\t1\t二十四層/三十四層\t住家用\t房地(土地+建物)\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十五樓之１２\t民生1號院\t10,500,000\t115/09/17\t374,079\t28.07\t2\t50.92%\t住宅大樓(11層含以上有電梯)\t1\t二十五層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十六樓之７\t民生1號院\t10,500,000\t115/09/14\t397,967\t26.38\t2\t61.28%\t住宅大樓(11層含以上有電梯)\t1\t二十六層/三十四層\t住家用\t房地(土地+建物)\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號十三樓之１９\t民生1號院\t7,069,200\t115/08/04\t321,316\t22.00\t2\t44.22%\t住宅大樓(11層含以上有電梯)\t1\t十三層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t親友、員工、共有人或其他特殊關係間之交易;\tE\tE06\tBiz\n新興區中山一路１６號三十樓之２２\t民生1號院\t12,250,000\t115/08/13\t320,760\t38.19\t2\t36.23%\t住宅大樓(11層含以上有電梯)\t1\t三十層/三十四層\t住家用\t房地(土地+建物)+車位\t\t\t無\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三十一樓之５\t民生1號院\t10,350,000\t115/08/25\t387,309\t26.72\t2\t54.26%\t住宅大樓(11層含以上有電梯)\t1\t三十一層/三十四層\t住家用\t房地(土地+建物)+車位\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號六樓之８\t民生1號院\t9,900,000\t115/08/05\t345,187\t28.68\t2\t54.31%\t住宅大樓(11層含以上有電梯)\t1\t六層/三十四層\t住家用\t房地(土地+建物)+車位\t2房2廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三樓之１３\t民生1號院\t8,652,000\t115/07/21\t339,365\t25.49\t2\t54.59%\t住宅大樓(11層含以上有電梯)\t1\t三層/三十四層\t住家用\t房地(土地+建物)\t2房1廳1衛\t\t有\t有\t1、代書費、印花稅、規費由買方負擔。\tE\tE06\tBiz\n新興區中山一路１６號三十三樓之１０\t民生1號院\t12,580,000\t115/07/05\t414,995\t30.31\t2\t44.70%\t住宅大樓(11層含以上有電梯)\t\t三十三層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號十樓之１９\t民生1號院\t16,100,000\t115/07/07\t371,306\t43.36\t2\t44.87%\t住宅大樓(11層含以上有電梯)\t\t十層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十一樓之１６\t民生1號院\t11,880,000\t115/06/19\t359,739\t33.02\t2\t42.39%\t住宅大樓(11層含以上有電梯)\t\t二十一層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號八樓之１８\t民生1號院\t9,670,000\t115/06/15\t369,944\t26.14\t2\t52.47%\t住宅大樓(11層含以上有電梯)\t\t八層/三十四層\t住家用\t房地(土地+建物)\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號十二樓之３\t民生1號院\t9,680,000\t115/06/14\t371,964\t26.02\t2\t54.45%\t住宅大樓(11層含以上有電梯)\t\t十二層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三樓之１\t民生1號院\t17,000,000\t115/06/25\t333,107\t51.03\t2\t37.38%\t住宅大樓(11層含以上有電梯)\t\t三層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號二十九樓之１\t民生1號院\t18,000,000\t115/06/12\t357,855\t50.30\t2\t37.93%\t住宅大樓(11層含以上有電梯)\t\t二十九層/三十四層\t住家用\t房地(土地+建物)+車位\t3房2廳2衛\t\t有\t有\t\tE\tE06\tBiz\n新興區中山一路１６號三樓之２０\t民生1號院\t10,550,000\t115/04/22\t278,030\t37.95\t2\t35.00%\t住宅大樓(11層含以上有電梯)\t\t三層/三十四層\t住家用\t房地(土地+建物)+車位\t2房1廳1衛\t\t有\t有\t親友、員工、共有人或其他特殊關係間之交易;\tE\tE06\tBiz";
+
+const PROP=[
+['owner','委託人／屋主','text','王○○'],['city','縣市','text','高雄市'],['district','鄉鎮市區','text','新興區'],['proj','社區／建案名稱','text','民生1號院'],
+['addr','門牌','text','中山一路16號二十樓之○'],['landSec','地段地號','text','○○段○○地號'],['landArea','土地持分面積（㎡）','number',8.5],
+['bMain','主建物（㎡）','number',47],['bAux','附屬建物（㎡）','number',4],['bCommon','共有部分（㎡）','number',38.26],
+['floor','所在樓層','number',20],['floors','總樓層','number',34],['btype','建物型態','select',TYPES[0],TYPES],
+['built','建築完成（民國年）','number',114],['layout','格局','text','2房2廳1衛'],['zoning','使用分區','text','○○區'],
+['parking','車位','text','無'],['mgmt','管理費（元／月）','number',2800],['rights','他項權利','text','最高限額抵押權（○○銀行）'],
+['usage','使用現況','text','所有權人自住'],['purpose','估價目的','select','委託銷售參考',['買賣交易參考','委託銷售參考','銀行貸款擔保','資產評估','訴訟參考']],
+['priceDate','價格日期','date',today],['surveyDate','勘察日期','date',today],
+['firm','估價師事務所','text','○○不動產估價師事務所'],['appraiser','不動產估價師','text','○○○'],['license','估價師證書字號','text','（○○）台內估字第○○○號'],
+['company','仲介公司','text','○○不動產仲介經紀有限公司'],['agent','經紀人','text','○○○'],['agentLic','經紀人證書字號','text','（○○）登字第○○○號'],
+['strengths','物件優勢','area','新成屋、高樓層視野佳；位於新興區中山一路，交通與生活機能便利。'],
+['weaknesses','需說明的缺點','area','無車位；同社區近期有多筆交屋釋出，競爭物件較多。'],
+['region','區域因素說明','area','近鄰地區以商業及住宅混合使用為主，鄰近捷運站、百貨與傳統市場，生活機能成熟。']];
+const FILT=[['fProj','社區／建案名稱','text',''],['fDist','鄉鎮市區','select',''],['fType','建物型態','select',''],['fMonths','交易期間（月內）','number',12],
+['fAge','屋齡差距（± 年）','number',8],['fArea','面積差距（± %）','number',60],['fExcl','排除特殊交易（親友、急買賣等）','check',true]];
+const PARK=[['parkMode','含車位但未拆價的交易','select','排除',['排除','扣除估計車位','照原單價使用']],['parkPrice','估計車位價格（萬元／個）','number',200],['parkArea','估計車位面積（坪／個）','number',10]];
+const INC=[['rent','月租金（元）','number',22000],['vac','空置及呆帳（%）','number',5],['exp','費用率（%）','number',12],['cap','收益資本化率（%）','number',2],['useInc','採用收益法','check',true]];
+const FIN=[['wComp','比較法權重（%）','number',70],['round','取整位數','select','萬',['萬','十萬']]];
+const SALE=[['markup','開價高於估價（%）','number',6],['deal','預估成交價（元，空白=估價金額）','number',''],['feePct','賣方服務費（%）','number',4],
+['landTax','土地增值稅（元）','number',30000],['scriv','代書費及塗銷規費（元）','number',15000],['escrow','履約保證費（元）','number',3000],
+['loan','貸款餘額（元）','number',7000000],['acqDate','取得日期','date','2021-08-01'],['acqCost','取得成本（元）','number',8800000],
+['improve','改良及裝潢費用（元）','number',500000],['landGain','土地漲價總數額（元）','number',300000],['selfUse','符合自住優惠（本人／配偶／未成年子女設籍並居住滿 6 年）','check',false],
+['oldTax','舊制或其他稅額（元，105 年前取得時填）','number',0]];
+const SALE_SHOW=['markup','deal','feePct','landTax','scriv','escrow','loan'];
+const HL=[['acqDate','取得日期','date','2021-08-01'],['acqCost','取得成本（元）','number',8800000],['improve','改良及裝潢費用（元）','number',500000],
+['hlNoProof','移轉費用無單據（以成交價 3% 計，上限 30 萬元）','check',false],['selfUse','符合自住優惠（本人／配偶／未成年子女設籍並居住滿 6 年，6 年內無出租營業且未曾適用）','check',false],
+['landGain','土地漲價總數額（元，未套用土增稅試算時使用）','number',300000],['oldTax','舊制或其他稅額（元，105 年前取得時填）','number',0]];
+const LV=[['lvNow','申報移轉現值（公告土地現值，元／㎡）','number',380000],['lvPrev','前次移轉現值或原規定地價（元／㎡）','number',300000],['lvCpi','消費者物價指數調整（%）','number',106],
+['lvImprove','改良土地費用、工程受益費等（元）','number',0],['lvPrevDate','前次移轉（取得）日期','date','2021-08-01'],['lvType','適用稅率','select','一般用地',['一般用地','自用住宅（一生一次）','自用住宅（一生一屋）']],
+['lvUrban','土地類別','select','都市土地',['都市土地','非都市土地']],['lvUse','把結果套用到屋主淨拿與房地合一稅','check',true]];
+const DT=[['dtValue','房屋評定標準價格（元）','number',1200000],['dtType','移轉類型','select','買賣 6%',['買賣 6%','贈與 6%','典權 4%','交換 2%','分割 2%']]];
+const LN=[['lnPrice','購屋總價（元，空白＝建議開價）','number',''],['lnLtv','貸款成數（%）','number',80],['lnPlan','貸款方案','select','青安3.0＋一般首購',['青安3.0＋一般首購','僅青安3.0','一般首購','第二戶／換屋']],
+['lnFamily','青安家庭類型','select','一般家庭（1,000萬）',['一般家庭（1,000萬）','新婚家庭（1,200萬）','育兒家庭（1,500萬）']],['lnCity','房屋所在縣市（青安總價上限）','select','依物件縣市',['依物件縣市','臺北市（3,500萬）','新北市、新竹縣市（2,500萬）','其他縣市（2,000萬）']],
+['lnAge','借款人年齡','number',35],['lnIncome','借款人年所得（萬元）','number',120],['lnNoHome','本人、配偶及未成年子女名下無自有住宅','check',true],
+['lnYears','貸款年限（年）','number',40],['lnGrace','寬限期（年，青安最長 5 年）','number',3],['lnQaRate','青安契約利率（第 7 年起，%）','number',2.275],
+['lnRate1','一般首購利率（%）','number',2.55],['lnRate2','第二戶／換屋利率（%）','number',3],['lnMonthly','家庭月收入（元，計算負擔比）','number',90000]];
+const ALL=[...PROP,...FILT,...PARK,...INC,...FIN,...SALE,...HL,...LV,...DT,...LN];
+const DEF=Object.fromEntries(ALL.map(f=>[f[0],f[3]]));DEF.lejuUrl='';DEF.unit='㎡';DEF.fProj='民生1號院';
+const freshState=()=>({v:{...DEF},comps:null,moi:{text:DEMO_MOI,demo:true},map:[],leju:[],gpt:null});
+let S;try{S=JSON.parse(localStorage.getItem('apprDash')||'null')}catch(e){S=null}
+if(!S||!S.v||S.ver!==3)S=freshState();S.ver=3;for(const k in DEF)if(!(k in S.v))S.v[k]=DEF[k];
+for(const k of['map','leju'])if(!Array.isArray(S[k]))S[k]=[];if(!S.moi)S.moi={text:'',demo:false};
+let ROWS=[],FILTERED=[],CSVROWS=[],report='A';
+const save=()=>{try{localStorage.setItem('apprDash',JSON.stringify(S))}catch(e){toast('本機儲存空間不足，請匯出案件檔')}};
+
+/* ---------- forms ---------- */
+const AREA=new Set(['landArea','bMain','bAux','bCommon']);const unitPing=()=>S.v.unit==='坪';
+const r2=x=>{const n=Math.round(num(x)*100)/100;return n?String(n):''};
+const convTxt=k=>{const m=num(S.v[k]);return unitPing()?`＝ ${r2(m)} ㎡`:`≈ ${r2(m/PING)} 坪`};
+function field(f){const[k,l0,t,,o]=f;let v=S.v[k],l=l0;
+if(AREA.has(k)){l=l0.replace('（㎡）',unitPing()?'（坪）':'（㎡）');v=unitPing()?r2(num(v)/PING):r2(v);
+return`<label>${esc(l)}<input type="number" data-k="${k}" data-area="1" id="i_${k}" value="${esc(v)}" inputmode="decimal" step="any"><span class="conv" id="cv_${k}">${esc(convTxt(k))}</span></label>`}
+if(t==='check')return`<label class="chk${l.length>16?' wide':''}"><input type="checkbox" data-k="${k}"${v?' checked':''}>${esc(l)}</label>`;
+if(t==='area')return`<label class="wide">${esc(l)}<textarea data-k="${k}">${esc(v)}</textarea></label>`;
+if(t==='select')return`<label>${esc(l)}<select data-k="${k}" id="s_${k}">${(o||[]).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
+return`<label>${esc(l)}<input type="${t}" data-k="${k}" id="i_${k}" value="${esc(v)}"${t==='number'?' inputmode="decimal" step="any"':''}${k==='fProj'?' list="projList" autocomplete="off"':''}></label>`}
+$('#fProp').innerHTML=PROP.map(field).join('');
+const setUnitBtns=()=>{for(const b of document.querySelectorAll('.seg [data-unit]'))b.setAttribute('aria-pressed',String((S.v.unit||'㎡')===b.dataset.unit))};setUnitBtns();
+document.querySelector('.seg').addEventListener('click',e=>{const u=e.target.closest('[data-unit]')?.dataset.unit;if(!u||u===S.v.unit)return;S.v.unit=u;$('#fProp').innerHTML=PROP.map(field).join('');setUnitBtns();save();toast('面積改以「'+(u==='坪'?'坪':'平方公尺')+'」顯示')});$('#fFilt').innerHTML=FILT.map(field).join('')+'<datalist id="projList"></datalist>';$('#fPark').innerHTML=PARK.map(field).join('');
+$('#fInc').innerHTML=INC.map(field).join('');$('#fFinal').innerHTML=FIN.map(field).join('');$('#fSale').innerHTML=SALE.filter(f=>SALE_SHOW.includes(f[0])).map(field).join('');$('#fHl').innerHTML=HL.map(field).join('');$('#fLv').innerHTML=LV.map(field).join('');$('#fDt').innerHTML=DT.map(field).join('');$('#fLn').innerHTML=LN.map(field).join('');
+const REFILTER=new Set(['fProj','fDist','fType','fMonths','fAge','fArea','fExcl','parkMode','parkPrice','parkArea','built','bMain','bAux','bCommon','priceDate']);
+const onField=e=>{const k=e.target.dataset.k;if(!k)return;S.v[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.dataset.area){S.v[k]=unitPing()?num(e.target.value)*PING:num(e.target.value);const c=$('#cv_'+k);if(c)c.textContent=convTxt(k)}if(REFILTER.has(k)){derive();applyFilter()}update()};
+document.addEventListener('input',onField);document.addEventListener('change',e=>{if(e.target.type==='checkbox'||e.target.tagName==='SELECT')onField(e)});
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{
+for(const x of document.querySelectorAll('.tabs button'))x.setAttribute('aria-selected',x===b);
+for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id===b.dataset.t);if(b.dataset.t==='p0')draw();if(b.dataset.t==='p8')drawLoan();});
+
+/* ---------- parsing helpers ---------- */
+const CN='零一二三四五六七八九';
+function cnNum(s){s=String(s||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));const d=s.match(/\d+/);if(d)return+d[0];s=s.replace(/[層樓]/g,'');if(s.includes('地下'))return 0;
+let n=0;if(s.includes('十')){const[a,b]=s.split('十');n=(a?CN.indexOf(a.slice(-1)):1)*10+(b?Math.max(0,CN.indexOf(b[0])):0)}else n=CN.indexOf(s.slice(-1));return n>0?n:0}
+function roc(s){s=String(s||'').replace(/\D/g,'');if(s.length<5)return null;const y=+s.slice(0,s.length-4)+1911,m=+s.slice(-4,-2),d=+s.slice(-2)||1;if(!m||m>12)return null;return new Date(Date.UTC(y,m-1,d))}
+const iso=d=>d?d.toISOString().slice(0,10):'';
+const norm=s=>String(s||'').replace(/臺/g,'台').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[～〜]/g,'~').replace(/\s/g,'');
+const distOf=a=>{const m=norm(a).match(/^(.{1,4}?[區鄉鎮市])/);return m?m[1]:''};
+
+/* MOI query (bookmarklet) -> raw records */
+function parseMOI(text){const L=String(text||'').split(/\r?\n/).filter(l=>l.trim());const i=L.findIndex(l=>l.startsWith('#MOI-LVR'));if(i<0)throw new Error('不是書籤抓取的內政部資料（第一行應為 #MOI-LVR）');
+const meta=L[i].split('\t');const H=L[i+1].split('\t');const out=[];
+for(const l of L.slice(i+2)){const c=l.split('\t');const o={};H.forEach((h,j)=>o[h]=(c[j]||'').trim());if(!o['交易日期'])continue;out.push(o)}
+return{at:meta[1]||'',url:meta[2]||'',recs:out}}
+function moiToRow(o,i){const dt=roc(o['交易日期']);const total=num(o['總價元']);let area=num(o['總面積']);if(o['面積單位']==='1')area=area/PING;
+const t=o['交易標的']||'';const park=/車位/.test(t);let cp=num(o['車位總價']);if(cp&&cp<1e5)cp*=1e4;const fl=String(o['樓別樓高']||'').split('/');
+return{id:'M'+(i+1),no:i+1,src:'moi',proj:o['社區']||'',addr:o['門牌']||'',dist:distOf(o['門牌']),date:iso(dt),t:dt?+dt:0,floor:cnNum(fl[0]),floors:cnNum(fl[1]),
+pUnit:num(o['單價'])?(o['面積單位']==='1'?num(o['單價'])*PING:num(o['單價']))/1e4:0,btype:o['型態']||'',age:o['屋齡']===''?null:num(o['屋齡']),ping:area,total,cp,park,layout:o['格局']||'',ratio:o['主建物佔比']||'',use:o['主要用途']||'',target:t,note:o['備註']||'',kind:o['類別']||''}}
+
+/* open-data CSV */
+function parseCSV(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.length>1||row[0])out.push(row);row=[]}else f+=c}
+if(f||row.length){row.push(f);out.push(row)}return out}
+function csvToRows(tbl,name){let h=tbl.findIndex(r=>r.some(c=>/鄉鎮市區|^district$/.test(c.trim())));if(h<0)throw new Error('找不到「鄉鎮市區」欄位');
+const H=tbl[h].map(c=>c.trim().replace(/^\uFEFF/,''));
+const col=(...c)=>{let i=H.findIndex(x=>c.includes(x));if(i<0)i=H.findIndex(x=>c.some(k=>x.startsWith(k)&&(!x.includes('車位')||k.includes('車位'))));return i};
+const C={dist:col('鄉鎮市區','district'),tgt:col('交易標的','rps01'),addr:col('土地位置建物門牌','土地區段位置建物區段門牌','rps02'),date:col('交易年月日','rps07'),fl:col('移轉層次','rps09'),fls:col('總樓層數','rps10'),
+type:col('建物型態','rps11'),built:col('建築完成年月','rps14'),area:col('建物移轉總面積平方公尺','rps15'),price:col('總價元','rps21'),pArea:col('車位移轉總面積平方公尺','rps24'),pPrice:col('車位總價元','rps25'),note:col('備註','rps26'),proj:col('建案名稱')};
+const g=(r,k)=>C[k]>=0?(r[C[k]]||'').trim():'';const out=[];
+for(let i=h+1;i<tbl.length;i++){const r=tbl[i];if(/^[A-Za-z ]+$/.test(g(r,'dist')))continue;const tgt=g(r,'tgt');if(tgt&&!tgt.includes('建物'))continue;
+const dt=roc(g(r,'date')),price=num(g(r,'price')),area=num(g(r,'area'));if(!dt||!price||!area)continue;const pA=num(g(r,'pArea')),pP=num(g(r,'pPrice'));const netA=area-pA;if(netA<=0)continue;
+const b=roc(g(r,'built'));
+out.push({id:name+i,src:'csv',proj:g(r,'proj'),addr:g(r,'addr'),dist:g(r,'dist'),date:iso(dt),t:+dt,floor:cnNum(g(r,'fl')),floors:cnNum(g(r,'fls')),btype:g(r,'type'),age:b?Math.round((dt-b)/3.15576e9)/10:null,
+ping:netA/PING,total:price-pP,cp:pP,park:false,splitDone:pA>0,note:g(r,'note'),target:tgt,layout:''})}return out}
+
+/* derive unit price + inclusion */
+function derive(){const v=S.v;for(const r of ROWS){r.reason='';let total=r.total,ping=r.ping;
+if(r.park&&!r.cp){if(v.parkMode==='排除')r.reason='含車位未拆價';else if(v.parkMode==='扣除估計車位'){total-=num(v.parkPrice)*1e4;ping-=num(v.parkArea);r.adjNote=`已扣估計車位 ${num(v.parkPrice)} 萬／${num(v.parkArea)} 坪`}}
+else if(r.park&&r.cp){total-=r.cp}
+if(v.fExcl&&SPECIAL.test(r.note))r.reason=r.reason?r.reason+'、特殊交易':'特殊交易';
+r.unit=ping>0?total/ping/1e4:0;if(r.src==='moi'&&r.pUnit&&total===r.total&&ping===r.ping)r.unit=r.pUnit;r.gptX='';}}
+
+function loadMOI(text,append){const p=parseMOI(text);const base=append?ROWS.filter(r=>r.src==='moi').length:0;
+const rows=p.recs.map((o,i)=>moiToRow(o,i+base));if(!rows.length)throw new Error('沒有讀到任何交易');
+ROWS=append?[...ROWS,...rows]:[...rows,...CSVROWS];S.moi={text:append&&S.moi.text?S.moi.text+'\n'+text.split(/\r?\n/).slice(2).join('\n'):text,demo:false,at:p.at,url:p.url};
+S.gpt=null;return rows}
+
+function autoPick(){const sf=num(S.v.floor);const pick=used().sort((a,b)=>Math.abs(a.floor-sf)-Math.abs(b.floor-sf)||b.t-a.t).slice(0,3);
+S.comps=pick.map(r=>({id:r.id,addr:(r.proj?r.proj+' ':'')+r.addr,date:r.date,floor:r.floor,floors:r.floors,age:r.age,ping:r.ping,unit:r.unit,park:r.park,src:r.src,adj:{c:100,d:100,r:100,i:100},w:+(100/Math.max(1,pick.length)).toFixed(1)}))}
+/* ---------- filters ---------- */
+const subjPing=()=>(num(S.v.bMain)+num(S.v.bAux)+num(S.v.bCommon))/PING;
+const pDate=()=>{const d=new Date(S.v.priceDate||today);return isNaN(d)?new Date():d};
+const subjAge=()=>Math.max(0,pDate().getFullYear()-1911-num(S.v.built));
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length/2;return s.length%2?s[m|0]:(s[m-1]+s[m])/2};
+const qt=(a,p)=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i);return s[lo]+(s[Math.ceil(i)]-s[lo])*(i-lo)};
+function applyFilter(){const v=S.v,end=+pDate(),start=end-num(v.fMonths||12)*30.44*864e5,sp=subjPing(),sa=subjAge(),pq=norm(v.fProj);
+const keys=pq?S.map.filter(m=>norm(m.name).includes(pq)).flatMap(m=>m.keys.map(norm)).filter(Boolean):[];
+FILTERED=ROWS.filter(r=>r.t<=end+864e5&&r.t>=start&&(!v.fDist||r.dist===v.fDist)&&(!v.fType||r.btype===v.fType)&&(pq?(norm(r.proj).includes(pq)||keys.some(k=>norm(r.addr).includes(k))):
+((!num(v.fAge)||r.age==null||Math.abs(r.age-sa)<=num(v.fAge))&&(!num(v.fArea)||!sp||Math.abs(r.ping-sp)/sp*100<=num(v.fArea))))).sort((a,b)=>b.t-a.t);
+renderRows();renderDash()}
+const used=()=>FILTERED.filter(r=>!r.reason&&!r.gptX&&r.unit>0);
+function fillSelects(){const uniq=a=>[...new Set(a.filter(Boolean))];const ds=uniq(ROWS.map(r=>r.dist)),ts=uniq(ROWS.map(r=>r.btype));
+if(S.v.fDist&&!ds.includes(S.v.fDist))S.v.fDist='';if(S.v.fType&&!ts.includes(S.v.fType))S.v.fType='';
+$('#s_fDist').innerHTML=['',...ds].map(x=>`<option value="${esc(x)}"${x===S.v.fDist?' selected':''}>${esc(x||'全部')}</option>`).join('');
+$('#s_fType').innerHTML=['',...ts].map(x=>`<option value="${esc(x)}"${x===S.v.fType?' selected':''}>${esc(x||'全部')}</option>`).join('');
+const names=uniq([...S.map.map(m=>m.name),...ROWS.map(r=>r.proj)]).sort();$('#projList').innerHTML=names.slice(0,500).map(n=>`<option value="${esc(n)}">`).join('');
+if(document.activeElement!==$('#i_fProj'))$('#i_fProj').value=S.v.fProj||''}
+
+function renderRows(){const sel=new Set((S.comps||[]).map(c=>c.id));
+$('#cnt').textContent=`${FILTERED.length} 筆符合，${used().length} 筆納入計算`;
+$('#tRows').innerHTML=`<thead><tr><th></th><th>交易日期</th><th>社區／門牌</th><th class="n">樓層</th><th class="n">坪數</th><th class="n">總價(萬)</th><th class="n">單價(萬/坪)</th><th>狀態</th></tr></thead><tbody>`+
+(FILTERED.length?FILTERED.slice(0,400).map((r,i)=>{const off=r.reason||r.gptX;return`<tr class="${sel.has(r.id)?'sel':''}${off?' off':''}"><td><label class="chk"><input type="checkbox" data-row="${i}"${sel.has(r.id)?' checked':''}${off&&!sel.has(r.id)?' disabled':''} aria-label="加入比較"></label></td><td>${esc(r.date)}</td><td>${r.proj?`<b>${esc(r.proj)}</b><br>`:''}${esc(r.addr)}</td><td class="n">${r.floor||'—'}/${r.floors||'—'}</td><td class="n">${r.ping.toFixed(2)}</td><td class="n">${fmt((r.total+(r.cp||0)*(r.src==='csv'?1:0))/1e4)}</td><td class="n">${r.unit.toFixed(2)}</td><td>${r.src==='moi'?'<span class="pill moi">內政部</span> ':''}${r.park?`<span class="pill park">${r.cp?'含車位（已拆價）':'含車位'}</span> `:''}${r.reason?`<span class="pill sp">未納入：${esc(r.reason)}</span> `:''}${r.gptX?`<span class="pill sp">ChatGPT 建議排除：${esc(r.gptX)}</span>`:''}${SPECIAL.test(r.note)?'':r.note?`<br><span class="note">${esc(r.note)}</span>`:''}</td></tr>`}).join(''):'<tr><td colspan="8" class="note">沒有符合條件的交易。請帶入內政部資料或調整篩選。</td></tr>')+'</tbody>'}
+$('#tRows').addEventListener('change',e=>{const i=e.target.dataset.row;if(i==null)return;const r=FILTERED[+i];S.comps=S.comps||[];
+if(e.target.checked){if(!S.comps.some(c=>c.id===r.id))S.comps.push({id:r.id,addr:(r.proj?r.proj+' ':'')+r.addr,date:r.date,floor:r.floor,floors:r.floors,age:r.age,ping:r.ping,unit:r.unit,park:r.park,src:r.src,adj:{c:100,d:100,r:100,i:100},w:0})}
+else S.comps=S.comps.filter(c=>c.id!==r.id);const n=S.comps.length;S.comps.forEach(c=>c.w=+(100/n).toFixed(1));renderRows();update()});
+
+/* ---------- dashboard ---------- */
+function renderDash(){const u=used(),units=u.map(r=>r.unit),R=calc(),v=S.v;
+$('#kMed').textContent=units.length?median(units).toFixed(2):'—';$('#kMedS').textContent=units.length?`萬元／坪・${u.length} 筆納入・區間 ${qt(units,.25).toFixed(1)}–${qt(units,.75).toFixed(1)}`:'尚無納入計算的成交';
+const moiN=ROWS.filter(r=>r.src==='moi').length,csvN=ROWS.filter(r=>r.src==='csv').length,parkN=FILTERED.filter(r=>r.reason.includes('車位')).length,spN=FILTERED.filter(r=>r.reason.includes('特殊')).length;
+const g=S.gpt;$('#trust').innerHTML=[
+['資料來源',moiN?`<span class="pill moi">內政部查詢 ${moiN} 筆</span>`+(S.moi.demo?' <span class="pill">範例資料</span>':''):csvN?`<span class="pill moi">內政部開放資料 ${csvN} 筆</span>`:'<span class="pill sp">尚無資料</span>'],
+['抓取時間',S.moi.at?esc(S.moi.at.replace('T',' ').slice(0,16)):'—'],
+['ChatGPT 分析文字',g&&g.text?(g.bad.length?`<span class="pill sp">${g.bad.length} 個數字查無出處</span>`:'<span class="pill ok">數字已核對</span>'):'<span class="pill">尚未撰寫</span>'],
+['未納入：含車位',parkN?`${parkN} 筆（${esc(v.parkMode)}）`:'0'],['未納入：特殊交易',String(spN)],
+['樂居參考',S.leju.length?`${S.leju.length} 筆（僅供參考）`:'—'],['比較案例',`${(S.comps||[]).length} 筆`]].map(([a,b])=>`<div><span class="note">${a}</span><span>${b}</span></div>`).join('');
+const fl=[...FILTERED].filter(r=>r.unit>0&&!SPECIAL.test(r.note)).sort((a,b)=>b.floor-a.floor).slice(0,14);const sUnit=R.final&&R.ping?R.final/R.ping/1e4:0;
+const mx=Math.max(...fl.map(r=>r.unit),sUnit,1);
+$('#ladder').innerHTML=fl.length?[...fl.map(r=>({f:r.floor+'F',u:r.unit,c:r.park&&!r.cp?'park':'',d:r.date})),...(sUnit?[{f:'標的',u:sUnit,c:'subj',d:(num(v.floor)||'')+'F'}]:[])].sort((a,b)=>(parseInt(b.f)||num(v.floor))-(parseInt(a.f)||num(v.floor))).map(x=>`<div class="r"><span>${esc(x.f)}</span><div style="background:#eef1f7;border-radius:4px"><div class="bar ${x.c}" style="width:${(x.u/mx*100).toFixed(1)}%"></div></div><span style="text-align:right">${x.u.toFixed(1)}</span></div>`).join(''):'<p class="note">尚無資料</p>';
+$('#recent').innerHTML=`<thead><tr><th>日期</th><th>樓層</th><th class="n">總價(萬)</th><th class="n">坪數</th><th class="n">單價</th></tr></thead><tbody>`+FILTERED.slice(0,8).map(r=>`<tr${r.reason||r.gptX?' class="off"':''}><td>${esc(r.date)}</td><td>${r.floor||'—'}F${r.park?' <span class="pill park">車</span>':''}</td><td class="n">${fmt((r.total+(r.src==='moi'?0:r.cp||0))/1e4)}</td><td class="n">${r.ping.toFixed(2)}</td><td class="n">${r.unit.toFixed(2)}</td></tr>`).join('')+'</tbody>';
+$('#plotNote').textContent=v.fProj?`「${v.fProj}」・近 ${num(v.fMonths)} 個月`:`近 ${num(v.fMonths)} 個月`;
+$('#hSub').textContent=`${v.city}${v.district}${v.proj?'・'+v.proj:''}・${v.addr}・${subjPing().toFixed(2)} 坪・價格日期 ${v.priceDate}`;
+draw()}
+function draw(){const s=$('#plot');if(!s||!s.clientWidth)return;const W=s.clientWidth,H=s.clientHeight,m={l:44,r:14,t:14,b:28};
+const pts=FILTERED.filter(r=>r.unit>0),comps=S.comps||[];const all=[...pts.map(r=>({t:r.t,u:r.unit})),...comps.map(c=>({t:+new Date(c.date),u:c.unit}))];
+if(!all.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#6d665a" text-anchor="middle" font-size="14">帶入內政部資料後顯示</text>`;return}
+let t0=Math.min(...all.map(p=>p.t)),t1=Math.max(...all.map(p=>p.t));if(t1-t0<864e5*30){t0-=864e5*20;t1+=864e5*20}
+const cu=calc().compUnit;let u0=Math.min(...all.map(p=>p.u),cu||Infinity),u1=Math.max(...all.map(p=>p.u),cu||0);const pad=(u1-u0)*.12||3;u0=Math.max(0,u0-pad);u1+=pad;
+const X=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r),Y=u=>m.t+(1-(u-u0)/(u1-u0))*(H-m.t-m.b);
+let g='';for(let i=0;i<=4;i++){const u=u0+(u1-u0)*i/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(u)}" y2="${Y(u)}" stroke="#ebe3d2"/><text x="${m.l-6}" y="${Y(u)+4}" fill="#6d665a" font-size="12" text-anchor="end">${u.toFixed(0)}</text>`}
+const nt=W<520?3:5;for(let i=0;i<=nt;i++){const t=t0+(t1-t0)*i/nt,d=new Date(t);g+=`<text x="${X(t)}" y="${H-8}" fill="#6d665a" font-size="12" text-anchor="middle">${d.getFullYear()-1911}/${d.getMonth()+1}</text>`}
+const ids=new Set(comps.map(c=>c.id));
+g+=pts.filter(r=>!ids.has(r.id)).map(r=>{const off=r.reason||r.gptX;return`<circle cx="${X(r.t)}" cy="${Y(r.unit)}" r="5" fill="${off?'#fffdf8':'#1f3b63'}" stroke="#1f3b63" stroke-width="1.6" fill-opacity=".75"/>`}).join('');
+if(cu)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(cu)}" y2="${Y(cu)}" stroke="#d49a1e" stroke-dasharray="6 4" stroke-width="2"/><text x="${W-m.r-4}" y="${Y(cu)-6}" fill="#a8741a" font-size="12" text-anchor="end">比準 ${cu.toFixed(1)}</text>`;
+g+=comps.map(c=>`<circle cx="${X(+new Date(c.date))}" cy="${Y(c.unit)}" r="7" fill="#c4492f" stroke="#fff" stroke-width="2"/>`).join('');s.innerHTML=g}
+new ResizeObserver(()=>draw()).observe($('#plot'));
+
+/* ---------- calc ---------- */
+function calc(){const v=S.v,ping=subjPing();let sw=0,su=0;const rows=(S.comps||[]).map(c=>{const a=c.adj;const adjU=c.unit*a.c*a.d*a.r*a.i/1e8;sw+=num(c.w);su+=adjU*num(c.w);
+const it=[a.c,a.d,a.r,a.i].map(x=>Math.abs(x-100));return{...c,adjU,bad:Math.max(it[2],it[3])>15||it.reduce((x,y)=>x+y,0)>30}});
+const compUnit=sw?su/sw:0,compVal=compUnit*ping*1e4;
+const eff=num(v.rent)*12*(1-num(v.vac)/100),net=eff*(1-num(v.exp)/100),incVal=num(v.cap)?net/(num(v.cap)/100):0,useInc=v.useInc&&incVal>0&&compVal>0;
+const wc=useInc?Math.min(100,Math.max(0,num(v.wComp))):100;const raw=useInc?(compVal*wc+incVal*(100-wc))/100:compVal;
+const rd=v.round==='萬'?1e4:1e5,final=Math.round(raw/rd)*rd;const gap=useInc?Math.abs(compVal-incVal)/Math.min(compVal,incVal)*100:0;
+const list=Math.round(final*(1+num(v.markup)/100)/1e4)*1e4;const deal=num(v.deal)||final;const fee=deal*num(v.feePct)/100;
+const acq=new Date(v.acqDate),yrs=isNaN(acq)?0:(pDate()-acq)/3.15576e10,oldRegime=!isNaN(acq)&&acq<new Date('2016-01-01');
+const LVR=landVAT(),landTaxV=v.lvUse?LVR.tax:num(v.landTax),landGainV=v.lvUse?LVR.A:num(v.landGain);const xfer=v.hlNoProof?Math.min(deal*.03,3e5):fee+num(v.scriv)+num(v.escrow);
+const gain=Math.max(0,deal-num(v.acqCost)-num(v.improve)-xfer-landGainV);let rate=0,tax=0,basis='';
+if(oldRegime){tax=num(v.oldTax);basis='105 年前取得，適用舊制，請自行填入稅額'}else if(v.selfUse&&yrs>=6){tax=Math.max(0,gain-4e6)*.1;rate=10;basis='自住優惠：400 萬元內免稅，超過部分 10%'}
+else{rate=yrs<2?45:yrs<5?35:yrs<10?20:15;tax=gain*rate/100;basis=`持有 ${yrs.toFixed(1)} 年，稅率 ${rate}%`+(v.selfUse&&yrs<6?'（自住未滿 6 年，不適用優惠）':'')}
+const netOwner=deal-fee-landTaxV-tax-num(v.scriv)-num(v.escrow)-num(v.loan);
+return{ping,rows,compUnit,compVal,eff,net,incVal,useInc,wc,raw,final,gap,list,deal,fee,yrs,gain,rate,tax,basis,netOwner,LVR,landTaxV,landGainV,xfer,oldRegime}}
+
+function renderComp(){const R=calc();
+$('#tComp').innerHTML=`<thead><tr><th>比較案例</th><th class="n">單價</th><th class="n">情況%</th><th class="n">日期%</th><th class="n">區域%</th><th class="n">個別%</th><th class="n">試算單價</th><th class="n">權重%</th><th></th></tr></thead><tbody>`+
+(R.rows.length?R.rows.map((c,i)=>`<tr><td>${esc(c.addr)}<br><span class="note">${esc(c.date)}・${c.floor||'—'}F・${c.ping.toFixed(2)}坪${c.park?'・含車位':''}</span></td><td class="n">${c.unit.toFixed(2)}</td>`+
+['c','d','r','i'].map(k=>`<td class="n"><input type="number" step="0.5" data-ci="${i}" data-a="${k}" value="${c.adj[k]}" aria-label="${({c:'情況',d:'日期',r:'區域',i:'個別'})[k]}調整"></td>`).join('')+
+`<td class="n">${c.adjU.toFixed(2)}</td><td class="n"><input type="number" step="1" data-ci="${i}" data-a="w" value="${c.w}" aria-label="權重"></td><td><button class="btn ghost sm" data-del="${i}">移除</button></td></tr>`).join(''):`<tr><td colspan="9" class="note">到「實價資料」勾選比較案例。</td></tr>`)+'</tbody>'}
+$('#tComp').addEventListener('input',e=>{const i=e.target.dataset.ci;if(i==null)return;const c=S.comps[+i],a=e.target.dataset.a;if(a==='w')c.w=num(e.target.value);else c.adj[a]=num(e.target.value)||100;update(false)});
+$('#tComp').addEventListener('change',e=>{if(e.target.dataset.ci!=null)renderComp()});
+$('#tComp').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;S.comps.splice(+i,1);renderRows();update()});
+
+function update(full=true){const R=calc(),v=S.v;
+$('#kFinal').textContent=R.final?wan(R.final):'—';$('#kFinalS').textContent=R.final&&R.ping?`約 ${(R.final/R.ping/1e4).toFixed(2)} 萬元／坪・${R.ping.toFixed(2)} 坪`:'請選比較案例';
+$('#kList').textContent=R.list?wan(R.list):'—';$('#kListS').textContent=R.list?`估價加 ${num(v.markup)}%・約 ${(R.list/R.ping/1e4).toFixed(2)} 萬／坪`:'';
+$('#kNet').textContent=R.deal?wan(R.netOwner):'—';$('#kNetS').textContent=R.deal?`以成交 ${wan(R.deal)} 試算`:'';
+$('#compOut').innerHTML=R.compUnit?`比準單價 <b>${R.compUnit.toFixed(2)} 萬元／坪</b> × ${R.ping.toFixed(2)} 坪 = 比較價格 <b>${fmt(R.compVal)} 元</b>`:'';
+const sw=(S.comps||[]).reduce((a,c)=>a+num(c.w),0);
+$('#compWarn').innerHTML=R.rows.filter(c=>c.bad).map(c=>`<p class="warn">${esc(c.addr)}：區域或個別單項調整超過 15%，或總調整率超過 30%，依技術規則不宜採用（請以條文為準）。</p>`).join('')+(R.rows.length&&Math.abs(sw-100)>.5?`<p class="warn">權重合計 ${sw.toFixed(1)}%，已按比例換算。</p>`:'')+(R.rows.length&&R.rows.length<3?'<p class="warn">建議至少採用 3 筆比較案例。</p>':'')+(R.rows.some(c=>c.park&&c.src==='moi')?'<p class="warn">有比較案例含車位，其單價含車位價與面積，請確認已扣除或調整。</p>':'');
+$('#incOut').innerHTML=R.incVal?`有效總收入 ${fmt(R.eff)} 元 → 淨收益 ${fmt(R.net)} 元 ÷ ${num(v.cap)}% = 收益價格 <b>${fmt(R.incVal)} 元</b>`:'';
+$('#finOut').innerHTML=R.final?`加權價格 ${fmt(R.raw)} 元，取至${esc(v.round)}位 → <b style="color:var(--yel)">${fmt(R.final)} 元</b>${R.useInc?`（比較法 ${R.wc}%、收益法 ${100-R.wc}%）`:'（僅採比較法）'}`:'';
+$('#finWarn').innerHTML=(R.gap>20?`<p class="warn">比較價格與收益價格差距 ${R.gap.toFixed(1)}%，超過 20%，應檢討或於報告敘明。</p>`:'')+(R.final&&!R.useInc?'<p class="warn">原則上應採兩種以上估價方法，僅採一種時須於報告敘明理由。</p>':'');
+$('#tNet').innerHTML=`<thead><tr><th>項目</th><th>依據</th><th class="n">金額（元）</th></tr></thead><tbody>`+[['預估成交價',num(v.deal)?'自行輸入':'等於估價金額',R.deal],['仲介服務費',`成交價 × ${num(v.feePct)}%`,-R.fee],['土地增值稅',v.lvUse?'依「稅費試算」計算':'輸入值',-R.landTaxV],['房地合一稅',R.basis,-R.tax],['代書費及塗銷規費','輸入值',-num(v.scriv)],['履約保證費','輸入值',-num(v.escrow)],['清償貸款','貸款餘額',-num(v.loan)]].map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td class="n">${fmt(r[2])}</td></tr>`).join('')+`<tr><td><b>屋主預估實拿</b></td><td></td><td class="n"><b style="color:var(--yel)">${fmt(R.netOwner)}</b></td></tr></tbody>`;
+$('#taxNote').innerHTML=`<p class="note">房地合一稅課稅所得 = 成交價 − 取得成本 − 改良費用 − 移轉費用 − 土地漲價總數額 = ${fmt(R.gain)} 元；持有 ${R.yrs.toFixed(1)} 年。個人稅率：2 年內 45%、2–5 年 35%、5–10 年 20%、10 年以上 15%；自住優惠須本人、配偶或未成年子女設籍並居住滿 6 年、6 年內無出租營業且未曾適用。預售屋取得日認定與實際稅額請洽地政士或國稅局。</p>`;
+renderTax(R);renderLoan(R);renderPaper();save();if(full){renderComp();renderDash()}}
+
+/* ---------- MOI bookmarklet ---------- */
+const BM=`javascript:(()=>{let w0=null;for(const w of [window,...Array.from(window.frames)]){try{if(w.common&&w.common.currentJson&&w.common.currentJson.length){w0=w;break}}catch(e){}}if(!w0){alert('找不到查詢結果：請先在內政部實價登錄網站完成查詢，再點這個書籤');return}const d=w0.common.currentJson;const K=[['a','門牌'],['bn','社區'],['tp','總價元'],['e','交易日期'],['p','單價'],['s','總面積'],['unit','面積單位'],['bs','主建物佔比'],['b','型態'],['g','屋齡'],['f','樓別樓高'],['pu','主要用途'],['t','交易標的'],['v','格局'],['cp','車位總價'],['m','管理組織'],['el','電梯'],['note','備註'],['city','縣市'],['town','鄉鎮'],['type','類別']];const c=v=>String(v==null?'':v).replace(/[\\t\\r\\n]+/g,' ').trim();const L=['#MOI-LVR\\t'+new Date().toISOString()+'\\t'+w0.location.href.split('?')[0],K.map(k=>k[1]).join('\\t'),...d.map(o=>K.map(([k])=>k==='a'?c(String(o.a||'').split('#').pop()):c(o[k])).join('\\t'))];const txt=L.join('\\n');const doc=w0.document;const ta=doc.createElement('textarea');ta.value=txt;doc.body.appendChild(ta);ta.select();let ok=false;try{ok=doc.execCommand('copy')}catch(e){}ta.remove();if(ok)w0.alert('已複製 '+d.length+' 筆內政部實價登錄資料，請回估價 App 貼上');else w0.prompt('請全選複製以下內容',txt)})()`;
+$('#bm').href=BM;$('#bm').addEventListener('click',e=>{e.preventDefault();toast('請把這個按鈕拖到書籤列，或用「複製書籤程式」')});
+$('#bmCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(BM);toast('已複製。新增書籤時，把網址欄改成貼上的內容')}catch(e){toast('無法複製，請手動選取')}});
+$('#moiLoad').addEventListener('click',()=>{try{const app=$('#moiAppend').checked;const rows=loadMOI($('#moiPaste').value,app);if(!app){S.comps=[]}const p=rows[0].proj;if(p&&!app){S.v.fProj=p;S.v.proj=p;S.v.district=rows[0].dist||S.v.district;$('#i_proj').value=p;$('#i_district').value=S.v.district}
+derive();fillSelects();applyFilter();if(!app)autoPick();renderRows();update();$('#moiPaste').value='';$('#moiMsg').textContent=`已帶入 ${rows.length} 筆${p?'「'+p+'」':''}內政部資料。`;toast('已帶入內政部資料')}catch(err){$('#moiMsg').textContent=err.message}});
+
+/* ---------- ChatGPT: narrative only ---------- */
+function statsBlock(){const M=mkt(),R=calc(),v=S.v,u=used();if(!M)return null;
+const facts=[['社區／範圍',v.fProj||v.district],['資料來源',srcLine().replace(/<[^>]+>/g,'')],['期間',`近 ${num(v.fMonths)} 個月`],['符合條件筆數',FILTERED.length],['納入計算筆數',M.n],
+['未納入：含車位未拆價',FILTERED.filter(r=>r.reason.includes('車位')).length],['未納入：特殊交易',FILTERED.filter(r=>r.reason.includes('特殊')).length],
+['單價中位數（萬元/坪）',M.med.toFixed(2)],['單價四分位區間（萬元/坪）',`${M.lo.toFixed(2)}–${M.hi.toFixed(2)}`],['最高單價',M.max.toFixed(2)],['最低單價',M.min.toFixed(2)],
+['勘估標的',`${v.floor}樓／${v.floors}層，${subjPing().toFixed(2)}坪，${v.layout}`],['估價金額（萬元）',(R.final/1e4).toFixed(0)],['估價單價（萬元/坪）',(R.final/R.ping/1e4).toFixed(2)],['建議開價（萬元）',(R.list/1e4).toFixed(0)]];
+const list=u.map(r=>`${r.date}｜${r.floor}樓｜${r.ping.toFixed(2)}坪｜總價${(r.total/1e4).toLocaleString('zh-TW',{maximumFractionDigits:1})}萬｜單價${r.unit.toFixed(2)}萬/坪`).join('\n');
+return{facts,list}}
+function gptPrompt(){const b=statsBlock();return`你是台灣不動產經紀人的文案助理。請根據下列「已計算好的統計」與「成交明細」，寫一段給屋主看的市場分析（繁體中文，4～6 句，150～250 字）。
+規則：
+1. 只能使用下面出現過的數字，不可自行計算新數字、不可推估漲跌幅、不可引用其他資料。
+2. 單位寫「萬元／坪」或「萬元」。
+3. 說明：社區成交行情區間、樓層或坪數差異的觀察、標的建議開價相對行情的位置。
+4. 不要列點、不要標題，直接輸出一段文字。
+
+【已計算好的統計】
+${b.facts.map(f=>f[0]+'：'+f[1]).join('\n')}
+
+【納入計算的成交明細】
+${b.list}`}
+$('#gptCopy').addEventListener('click',async()=>{if(!statsBlock()){toast('請先帶入內政部資料並確認有納入計算的成交');return}const t=gptPrompt();try{await navigator.clipboard.writeText(t);toast('已複製，請貼到 ChatGPT')}catch(e){$('#gptPaste').value=t;toast('無法自動複製，指令已放在下方框中，請手動複製')}});
+function allowedNumbers(){const b=statsBlock();const set=new Set();const add=x=>{const n=num(x);if(n)set.add(+n.toFixed(2))};
+if(b){for(const f of b.facts)for(const m of String(f[1]).matchAll(/\d[\d,]*\.?\d*/g))add(m[0]);for(const m of b.list.matchAll(/\d[\d,]*\.?\d*/g))add(m[0])}return[...set]}
+function checkNarrative(text){const t=text.trim();if(!t)throw new Error('請貼上 ChatGPT 的回覆');const ok=allowedNumbers();
+const found=[...t.matchAll(/\d[\d,]*\.?\d*/g)].map(m=>m[0]);
+const bad=[...new Set(found.filter(s=>{const n=num(s);return n>=10&&!ok.some(k=>Math.abs(k-n)<=0.005*Math.max(1,k)||Math.abs(k-n)<0.011)}))];
+return{at:new Date().toISOString(),text:t,bad,checked:found.length,use:!bad.length}}
+function renderGPT(){const g=S.gpt;if(!g||!g.text){$('#gptOut').innerHTML='';return}
+$('#gptOut').innerHTML=`<h3 style="margin-top:14px">分析文字</h3><p>${esc(g.text)}</p>`+(g.bad.length?`<p class="warn">這些數字在統計或成交明細中找不到：${esc(g.bad.join('、'))}。請在 ChatGPT 要求修正，或自行刪改後再檢查。</p>`:`<p class="good">文字中的數字都能在統計或成交明細中找到。</p>`)+
+`<label class="chk"><input type="checkbox" id="gptUse"${g.use?' checked':''}${g.bad.length?' disabled':''}>放進委託銷售報告書</label>`}
+$('#gptCheck').addEventListener('click',()=>{try{S.gpt=checkNarrative($('#gptPaste').value);renderGPT();update();toast(S.gpt.bad.length?'有數字查不到出處':'數字檢查通過')}catch(err){$('#gptOut').innerHTML=`<p class="warn">${esc(err.message)}</p>`}});
+$('#gptClear').addEventListener('click',()=>{S.gpt=null;$('#gptPaste').value='';renderGPT();update()});
+$('#gptOut').addEventListener('change',e=>{if(e.target.id==='gptUse'){S.gpt.use=e.target.checked;update()}});
+
+/* ---------- CSV, map, leju ---------- */
+async function readFile(file){const buf=await file.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.split(String.fromCharCode(0xFFFD)).length>21){try{t=new TextDecoder('big5').decode(buf)}catch(e){}}return t}
+async function loadFiles(files){let all=[],names=[],err='';for(const f of files){try{all=all.concat(csvToRows(parseCSV(await readFile(f)),f.name));names.push(f.name)}catch(e){err=f.name+'：'+e.message}}
+if(all.length){CSVROWS=all;ROWS=[...ROWS.filter(r=>r.src==='moi'),...all];applyMap();derive();fillSelects();applyFilter();update()}
+$('#srcNote').textContent=(all.length?`已載入 ${names.join('、')}，共 ${all.length.toLocaleString()} 筆（僅本次開啟有效，不會存進案件檔）。`:'')+(err?' '+err:'')}
+$('#file').addEventListener('change',e=>loadFiles([...e.target.files]));const dz=$('#drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('hot')});dz.addEventListener('dragleave',()=>dz.classList.remove('hot'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('hot');loadFiles([...e.dataTransfer.files])});
+function applyMap(){for(const r of ROWS)if(r.src==='csv'&&!r.proj){const hit=S.map.find(x=>x.keys.some(k=>k&&norm(r.addr).includes(norm(k))));if(hit)r.proj=hit.name}}
+function renderMap(){$('#tMap').innerHTML=`<thead><tr><th>建案名稱</th><th>門牌關鍵字</th><th></th></tr></thead><tbody>`+(S.map.length?S.map.map((m,i)=>`<tr><td>${esc(m.name)}</td><td>${esc(m.keys.join('、'))}</td><td><button class="btn ghost sm" data-mdel="${i}">刪除</button></td></tr>`).join(''):'<tr><td colspan="3" class="note">尚無對照。</td></tr>')+'</tbody>'}
+$('#mAdd').addEventListener('click',()=>{const n=$('#mName').value.trim(),k=$('#mKeys').value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);if(!n||!k.length){toast('請填建案名稱和門牌');return}
+const ex=S.map.find(m=>m.name===n);if(ex)ex.keys=[...new Set([...ex.keys,...k])];else S.map.push({name:n,keys:k});$('#mName').value='';$('#mKeys').value='';applyMap();renderMap();fillSelects();applyFilter();save()});
+$('#tMap').addEventListener('click',e=>{const i=e.target.dataset.mdel;if(i==null)return;S.map.splice(+i,1);renderMap();applyFilter();save()});
+const wanNum=s=>{s=String(s||'').replace(/,/g,'');const n=parseFloat(s);if(!isFinite(n))return 0;return/億/.test(s)?n*1e4:/萬/.test(s)||n<1e5?n:n/1e4};
+function parseDate(s){const m=String(s||'').match(/(\d{2,4})[\/\-.年](\d{1,2})(?:[\/\-.月](\d{1,2}))?/);if(!m)return'';let y=+m[1];if(y<1911)y+=1911;return`${y}-${String(m[2]).padStart(2,'0')}-${String(m[3]||1).padStart(2,'0')}`}
+$('#lejuParse').addEventListener('click',()=>{const lines=$('#lejuPaste').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(lines.length<2){$('#lejuMsg').textContent='請貼上含標題列的表格';return}
+const sp=l=>l.includes('\t')?l.split('\t'):l.split(/\s{2,}|,/);const H=sp(lines[0]).map(x=>x.trim());const f=re=>H.findIndex(x=>re.test(x));const C={d:f(/日期|年月|成交|交易/),a:f(/地址|門牌|社區|建案|位置/),fl:f(/樓/),t:f(/總價/),u:f(/單價/),p:f(/坪|面積/)};let n=0;
+for(const l of lines.slice(1)){const c=sp(l).map(x=>x.trim());const t=C.t>=0?wanNum(c[C.t]):0,p=C.p>=0?num(c[C.p]):0,u=C.u>=0?wanNum(c[C.u]):(t&&p?t/p:0);if(!u&&!t)continue;
+S.leju.push({date:C.d>=0?parseDate(c[C.d]):'',addr:C.a>=0?c[C.a]:'',floor:C.fl>=0?c[C.fl]:'',ping:p,total:t||u*p,unit:u||(p?t/p:0)});n++}
+$('#lejuMsg').textContent=n?`已加入 ${n} 筆`:'沒有讀到資料，請確認第一列是標題';if(n)$('#lejuPaste').value='';renderLeju();update()});
+function renderLeju(){const q=S.v.fProj||S.v.proj||'',lu=String(S.v.lejuUrl||'');const ok=/^https:\/\/(www\.)?leju\.com\.tw\//.test(lu);
+$('#lejuLink').href=ok?lu:(q?'https://www.google.com/search?q='+encodeURIComponent('site:leju.com.tw '+q):'https://www.leju.com.tw/');$('#lejuLink').textContent=ok?'開啟樂居社區頁':q?`到樂居網查「${q}」`:'開啟樂居網';
+$('#tLeju').innerHTML=S.leju.length?`<thead><tr><th>日期</th><th>門牌／社區</th><th>樓層</th><th class="n">坪數</th><th class="n">總價(萬)</th><th class="n">單價</th><th></th></tr></thead><tbody>`+S.leju.map((r,i)=>`<tr><td>${esc(r.date)}</td><td>${esc(r.addr)}</td><td>${esc(r.floor)}</td><td class="n">${num(r.ping).toFixed(2)}</td><td class="n">${fmt(num(r.total))}</td><td class="n">${num(r.unit).toFixed(2)}</td><td><button class="btn ghost sm" data-ldel="${i}">刪除</button></td></tr>`).join('')+'</tbody>':''}
+$('#tLeju').addEventListener('click',e=>{const i=e.target.dataset.ldel;if(i==null)return;S.leju.splice(+i,1);renderLeju();update()});
+
+/* ---------- icons ---------- */
+const IC={dl:'<path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',print:'<path d="M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z"/>',
+up:'<path d="M12 21V9m0 0-5 5m5-5 5 5M4 4h16"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',check:'<path d="m5 12 5 5L20 7"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',in:'<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M12 11v6m0 0-3-3m3 3 3-3"/>',doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'};
+for(const b of document.querySelectorAll('[data-ic]')){const p=IC[b.dataset.ic];if(p)b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`)}
+
+/* ---------- 稅費試算 ---------- */
+function landVAT(){const v=S.v,area=num(v.landArea),cpi=num(v.lvCpi)||100,now=num(v.lvNow)*area,B=num(v.lvPrev)*area*cpi/100,imp=num(v.lvImprove);
+const A=Math.max(0,now-B-imp);const pd=new Date(v.lvPrevDate),yrs=isNaN(pd)?0:Math.max(0,(pDate()-pd)/3.15576e10);
+const bk=yrs>40?[.26,.06,.32,.18,'超過 40 年']:yrs>30?[.27,.07,.34,.21,'超過 30 年']:yrs>20?[.28,.08,.36,.24,'超過 20 年']:[.30,.10,.40,.30,'20 年以下'];
+const gen=(a,b)=>{if(a<=0)return{t:0,l:1};if(b<=0)return{t:a*.2,l:1};const r=a/b;if(r<1)return{t:a*.2,l:1};if(r<2)return{t:a*bk[0]-b*bk[1],l:2};return{t:a*bk[2]-b*bk[3],l:3}};
+let tax=0,detail='',lvl=1;const self=String(v.lvType).startsWith('自用');
+if(self){const once=String(v.lvType).includes('一生一次'),urban=v.lvUrban==='都市土地',lim=once?(urban?300:700):(urban?150:350);const inA=Math.min(area,lim),sh=area?inA/area:0;
+const t1=A*sh*.1,g=gen(A*(1-sh),B*(1-sh));tax=t1+g.t;lvl=g.l;detail=`自用住宅用地 ${inA.toFixed(2)} ㎡（上限 ${lim} ㎡）按 10%：${fmt(t1)} 元`+(sh<1?`；超過部分按一般用地第 ${g.l} 級：${fmt(g.t)} 元`:'')}
+else{const g=gen(A,B);tax=g.t;lvl=g.l;detail=`一般用地第 ${lvl} 級稅率（持有 ${bk[4]}）`}
+return{area,now,B,A,ratio:B?A/B:0,yrs,tax:Math.max(0,Math.round(tax)),detail,lvl,self}}
+function deedTax(){const v=S.v,r=(parseFloat(String(v.dtType).match(/(\d+)%/)?.[1])||6)/100;return{rate:r,tax:Math.round(num(v.dtValue)*r)}}
+function renderTax(R){const v=S.v,L=R.LVR,D=deedTax();
+$('#lvOut').innerHTML=[['土地持分面積',L.area.toFixed(2)+' ㎡'],['申報移轉現值總額',fmt(L.now)+' 元'],['物價調整後前次現值總額',fmt(L.B)+' 元'],['土地漲價總數額',fmt(L.A)+' 元'],['漲價倍數',(L.ratio*100).toFixed(1)+'%'],['土地增值稅',fmt(L.tax)+' 元',1]].map(x=>`<div${x[2]?' class="hl"':''}><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+$('#lvNote').innerHTML=`<p class="note">${esc(L.detail)}。持有 ${L.yrs.toFixed(1)} 年。一般用地稅率：漲價倍數未達 100% 課 20%、100%–200% 課 30%、200% 以上課 40%，持有超過 20／30／40 年就超過 20% 部分減徵 20%／30%／40%。自用住宅用地 10%：一生一次限都市土地 3 公畝、非都市 7 公畝；一生一屋限 1.5／3.5 公畝並須持有及設籍滿 6 年。土地持分面積取自「物件資料」。</p>`+(L.self?'<p class="warn">自用住宅稅率須符合設籍、無出租營業、面積及一生一次／一生一屋等條件，請先向稅捐處確認。</p>':'');
+$('#hlOut').innerHTML=[['成交價',fmt(R.deal)+' 元'],['持有期間',R.yrs.toFixed(1)+' 年'],['移轉費用',fmt(R.xfer)+' 元'],['土地漲價總數額',fmt(R.landGainV)+' 元'],['課稅所得',fmt(R.gain)+' 元'],['房地合一稅',fmt(R.tax)+' 元',1]].map(x=>`<div${x[2]?' class="hl"':''}><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+$('#hlNote').innerHTML=`<p class="note">課稅所得 ＝ 成交價 − 取得成本 − 改良費用 − 移轉費用 − 土地漲價總數額。${esc(R.basis)}。個人稅率：持有 2 年內 45%、2–5 年 35%、5–10 年 20%、超過 10 年 15%；自住房地設籍並居住滿 6 年，400 萬元內免稅、超過部分 10%。預售屋的持有期間認定與實際稅額，請洽地政士或國稅局。</p>`+(R.oldRegime?'<p class="warn">105 年前取得適用舊制（財產交易所得併入綜合所得稅），請自行填入稅額。</p>':'');
+$('#dtOut').innerHTML=[['評定標準價格',fmt(num(v.dtValue))+' 元'],['稅率',(D.rate*100)+'%'],['契稅（買方繳納）',fmt(D.tax)+' 元',1]].map(x=>`<div${x[2]?' class="hl"':''}><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}
+
+/* ---------- 貸款試算 ---------- */
+function amort(P,years,grace,rateAt){const n=Math.max(1,Math.round(years*12)),g=Math.min(Math.max(0,Math.round(grace*12)),n-1);let bal=P,pay=0,lastR=-1,interestTot=0;const pays=[];
+for(let m=1;m<=n;m++){const r=rateAt(Math.ceil(m/12))/100/12,it=bal*r;let p,pr=0;
+if(m<=g)p=it;else{if(r!==lastR||m===g+1){const rem=n-m+1;pay=r?bal*r/(1-Math.pow(1+r,-rem)):bal/rem;lastR=r}p=pay;pr=p-it}
+bal=Math.max(0,bal-pr);interestTot+=it;pays.push(p)}return{pays,interest:interestTot}}
+function loanCalc(R){const v=S.v,price=num(v.lnPrice)||R.list,ltvIn=num(v.lnLtv),plan=v.lnPlan,second=plan.startsWith('第二戶');
+const ltv=Math.min(ltvIn,second?70:80)/100,loanTotal=Math.round(price*ltv);
+let cityKey=v.lnCity;if(cityKey==='依物件縣市'){const c=String(v.city);cityKey=/臺北|台北/.test(c)?'臺北市':/新北|新竹/.test(c)?'新北市、新竹縣市':'其他縣市'}
+const priceCap=cityKey.startsWith('臺北')?3500e4:cityKey.startsWith('新北')?2500e4:2000e4,qaCap=v.lnFamily.startsWith('育兒')?1500e4:v.lnFamily.startsWith('新婚')?1200e4:1000e4;
+const years=Math.min(40,Math.max(1,num(v.lnYears))),age=num(v.lnAge);
+const elig=[[!!v.lnNoHome,'本人、配偶及未成年子女名下無自有住宅'],[age>=18&&age<50,`借款人年滿 18 歲、未滿 50 歲（目前 ${age} 歲）`],[age+years<=80,`年齡＋貸款年限不超過 80（${age}＋${years}＝${age+years}）`],[num(v.lnIncome)<=200,`年所得 200 萬元以下（目前 ${num(v.lnIncome)} 萬元）`],[price<=priceCap,`房屋總價不超過 ${fmt(priceCap/1e4)} 萬元（${cityKey}，本案 ${fmt(price/1e4)} 萬元）`]];
+const useQa=plan.includes('青安'),qaOk=elig.every(e=>e[0]);
+let qaAmt=useQa&&qaOk?Math.min(loanTotal,qaCap):0,genAmt=plan==='僅青安3.0'?0:loanTotal-qaAmt;if(plan==='僅青安3.0'&&!qaOk)genAmt=0;
+const genRate=second?num(v.lnRate2):num(v.lnRate1),c=num(v.lnQaRate)||2.275,sub=y=>y<=3?.5:y===4?.375:y===5?.25:y===6?.125:0;
+const grace=Math.max(0,num(v.lnGrace)),qa=amort(qaAmt,years,Math.min(grace,5),y=>c-sub(y)),gn=amort(genAmt,second?Math.min(years,30):years,Math.min(grace,3),()=>genRate);
+const n=years*12,tot=[];for(let m=0;m<n;m++)tot.push((qa.pays[m]||0)+(gn.pays[m]||0));
+const yearly=[];for(let y=1;y<=years;y++)yearly.push({y,pay:tot[(y-1)*12]||0,qaR:qaAmt?c-sub(y):null,grace:y<=Math.min(grace,5)});
+const maxPay=Math.max(...tot),down=price-qaAmt-genAmt;
+return{price,ltv,loanTotal,qaAmt,genAmt,genRate,qaOk,useQa,elig,cityKey,qaCap,priceCap,years,grace,yearly,maxPay,firstPay:tot[0]||0,interest:qa.interest+gn.interest,down,burden:num(v.lnMonthly)?maxPay/num(v.lnMonthly):0,second}}
+function renderLoan(R){const L=loanCalc(R),v=S.v,D=deedTax();
+$('#lnElig').innerHTML=L.useQa?L.elig.map(e=>`<span class="${e[0]?'y':'x'}">${esc(e[1])}</span>`).join('')+(L.qaOk?`<span class="y">符合條件：青安額度上限 ${fmt(L.qaCap/1e4)} 萬元、最高 8 成、最長 40 年、寬限期最長 5 年</span>`:'<span class="x">不符合青安 3.0 條件，全部以一般房貸試算</span>'):'<span class="note">此方案不使用青安。</span>';
+$('#lnOut').innerHTML=[['購屋總價',wan(L.price)],['貸款總額',`${wan(L.qaAmt+L.genAmt)}（${Math.round((L.qaAmt+L.genAmt)/L.price*100)}%）`],['青安 3.0',wan(L.qaAmt)],[L.second?'第二戶房貸':'一般首購',L.genAmt?`${wan(L.genAmt)}・${L.genRate}%`:'未使用'],['自備款',wan(L.down)],['買方契稅',fmt(D.tax)+' 元'],['第 1 年月付',fmt(L.firstPay)+' 元'],['最高月付',fmt(L.maxPay)+' 元',1],['總利息',wan(L.interest)],['月付占月收入',L.burden?(L.burden*100).toFixed(0)+'%':'—']].map(x=>`<div${x[2]?' class="hl"':''}><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+const show=L.yearly.filter(r=>r.y<=8||r.y===L.years||r.pay!==L.yearly[r.y-2]?.pay).slice(0,14);
+$('#lnTable').innerHTML=`<thead><tr><th>年度</th><th class="n">青安利率</th><th class="n">${L.second?'第二戶':'一般首購'}利率</th><th class="n">每月應繳（元）</th><th>說明</th></tr></thead><tbody>`+show.map(r=>`<tr><td>第 ${r.y} 年</td><td class="n">${r.qaR!=null?r.qaR.toFixed(3)+'%':'—'}</td><td class="n">${L.genAmt?L.genRate+'%':'—'}</td><td class="n">${fmt(r.pay)}</td><td>${r.grace?'寬限期，只繳利息':''}</td></tr>`).join('')+'</tbody>';
+$('#lnNote').innerHTML=(L.burden>0.5?'<p class="warn">月付超過月收入 50%，銀行核貸可能有困難。</p>':L.burden>1/3?'<p class="warn">月付超過月收入三分之一，請保留生活預備金。</p>':'')+(num(v.lnLtv)>(L.second?70:80)?`<p class="warn">已依上限以 ${L.second?'7':'8'} 成計算。</p>`:'')+`<p class="note">寬限期結束後月付會明顯增加；機動利率會隨央行政策調整。一般首購利率為 2026 年 11 月公股銀行行情（約 2.5%–2.6% 起），請依實際核貸利率修改。</p>`;
+drawLoan(L)}
+function drawLoan(L){const s=$('#lnPlot');if(!s||!s.clientWidth)return;const W=s.clientWidth,H=s.clientHeight,m={l:56,r:10,t:12,b:26},ys=L?L.yearly:loanCalc(calc()).yearly;
+const mx=Math.max(...ys.map(r=>r.pay),1),bw=(W-m.l-m.r)/ys.length,Y=p=>m.t+(1-p/mx)*(H-m.t-m.b);let g='';
+for(let i=0;i<=3;i++){const p=mx*i/3;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="#ebe3d2"/><text x="${m.l-6}" y="${Y(p)+4}" fill="#6d665a" font-size="11" text-anchor="end">${fmt(p/1e3)}千</text>`}
+g+=ys.map((r,i)=>`<rect x="${m.l+i*bw+bw*.15}" y="${Y(r.pay)}" width="${Math.max(1,bw*.7)}" height="${H-m.b-Y(r.pay)}" fill="${r.grace?'#a3b0cb':'#1f3b63'}"><title>第 ${r.y} 年：${fmt(r.pay)} 元</title></rect>`).join('');
+const step=ys.length>20?5:ys.length>10?2:1;g+=ys.filter(r=>r.y===1||r.y%step===0).map(r=>`<text x="${m.l+(r.y-1)*bw+bw/2}" y="${H-8}" fill="#6d665a" font-size="11" text-anchor="middle">${r.y}</text>`).join('');s.innerHTML=g}
+new ResizeObserver(()=>{if($('#p8').classList.contains('on'))drawLoan()}).observe($('#lnPlot'));
+
+/* ---------- reports ---------- */
+function capNum(n){n=Math.round(n);if(!n)return'零元整';const D='零壹貳參肆伍陸柒捌玖',U=['','拾','佰','仟'],B=['','萬','億','兆'];
+const sec=p=>{let s='',z=false;for(let i=3;i>=0;i--){const d=Math.floor(p/10**i)%10;if(!d){if(s)z=true}else{if(z){s+='零';z=false}s+=D[d]+U[i]}}return s};
+const a=[];while(n>0){a.push(n%1e4);n=Math.floor(n/1e4)}let o='',pz=false;for(let j=a.length-1;j>=0;j--){const p=a[j];if(!p){if(o)pz=true;continue}if(o&&(pz||p<1000))o+='零';o+=sec(p)+B[j];pz=false}return o+'元整'}
+const rocD=s=>{const d=new Date(s);return isNaN(d)?'○○':`中華民國${d.getFullYear()-1911}年${d.getMonth()+1}月${d.getDate()}日`};
+const tb=(rows,head)=>`<table>${head?`<tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map((c,i)=>!head&&i===0?`<th style="width:28%">${c}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const L=s=>esc(s).replace(/\n/g,'<br>');
+const srcLine=()=>ROWS.some(r=>r.src==='moi')?`內政部不動產交易實價查詢服務網${S.v.fProj?'（社區：'+esc(S.v.fProj)+'）':''}${S.moi.at?'，抓取時間 '+esc(S.moi.at.slice(0,10)):''}${S.moi.demo?'（範例資料）':''}`:'內政部不動產成交案件實際資訊開放資料';
+const mkt=()=>{const u=used().map(r=>r.unit);return u.length?{n:u.length,med:median(u),lo:qt(u,.25),hi:qt(u,.75),min:Math.min(...u),max:Math.max(...u)}:null};
+function apprHTML(){const v=S.v,R=calc(),e=k=>esc(v[k]);const tot=num(v.bMain)+num(v.bAux)+num(v.bCommon);const M=mkt();
+return`<h1>不動產估價報告書</h1><p class="c">${e('firm')}・${rocD(today)}</p>
+<h2>壹、估價報告書摘要</h2>${tb([['委託人',e('owner')],['勘估標的',e('city')+e('district')+e('addr')+(v.proj?'（'+e('proj')+'）':'')],['估價目的',e('purpose')],['價格種類','正常價格'],['價格日期',rocD(v.priceDate)],['勘察日期',rocD(v.surveyDate)],
+['估價方法',R.useInc?'比較法、收益法（直接資本化法）':'比較法'],['建物總面積',`${tot.toFixed(2)} ㎡（${R.ping.toFixed(2)} 坪）`],['估價金額',`<span class="big">新臺幣 ${fmt(R.final)} 元</span><br>（${capNum(R.final)}）`]])}
+<h2>貳、估價基本事項</h2><p>一、估價目的：供委託人作為${e('purpose')}之用，不得作為其他用途。<br>二、價格種類：正常價格。<br>三、估價條件：以價格日期之使用現況為前提；以登記謄本所載面積與權利範圍為準；不考慮他項權利對價格之影響；不含室內裝潢及動產。</p>
+<h2>參、勘估標的基本資料</h2>${tb([['土地標示',`${e('city')}${e('district')}${e('landSec')}，持分面積 ${num(v.landArea).toFixed(2)} ㎡`],['建物門牌',e('addr')],['社區',e('proj')],
+['建物面積',`主建物 ${num(v.bMain).toFixed(2)} ㎡、附屬 ${num(v.bAux).toFixed(2)} ㎡、共有 ${num(v.bCommon).toFixed(2)} ㎡，合計 ${tot.toFixed(2)} ㎡`],['建物型態',e('btype')],['樓層',`${e('floors')} 層建物之第 ${e('floor')} 層`],['建築完成',`民國 ${e('built')} 年（屋齡約 ${subjAge()} 年）`],['格局',e('layout')],['車位',e('parking')],['他項權利',e('rights')],['使用現況',e('usage')],['使用分區',e('zoning')]])}
+<h2>肆、價格形成之主要因素分析</h2><p>一、一般因素：總體經濟、利率與信用管制、不動產稅制及房市交易量之變動（請依價格日期補充最新統計）。<br>二、區域因素：${L(v.region)}<br>三、個別因素：${L(v.strengths)} ${L(v.weaknesses)}<br>四、市場概況：${M?`依${srcLine()}，近 ${num(v.fMonths)} 個月納入分析之成交 ${M.n} 筆，單價中位數 ${M.med.toFixed(2)} 萬元／坪，四分位區間 ${M.lo.toFixed(2)}–${M.hi.toFixed(2)} 萬元／坪。含車位未拆價及特殊交易未納入。`:'請補充近鄰地區成交行情。'}</p>
+<h2>伍、估價方法及估算過程</h2><p><b>一、比較法</b>：比較標的取自${srcLine()}。</p>
+${R.rows.length?tb(R.rows.map((c,i)=>[`比較標的${'ABCDEF'[i]||i+1}`,esc(c.addr),esc(c.date),c.unit.toFixed(2),c.adj.c+'%',c.adj.d+'%',c.adj.r+'%',c.adj.i+'%',c.adjU.toFixed(2),c.w+'%']),['項目','門牌','交易日期','單價','情況','日期','區域','個別','試算單價','權重']):'<p>（尚未選取比較案例）</p>'}
+<p>單價單位：萬元／坪。比準單價 ${R.compUnit.toFixed(2)} 萬元／坪，比較價格 ${R.ping.toFixed(2)} 坪 × ${R.compUnit.toFixed(2)} 萬元／坪 = <b>${fmt(R.compVal)} 元</b>。</p>
+${R.useInc?`<p><b>二、收益法（直接資本化法）</b>：P = a ÷ r</p>${tb([['月租金',fmt(num(v.rent))+' 元'],['有效總收入',`扣除空置及呆帳 ${num(v.vac)}% = ${fmt(R.eff)} 元`],['淨收益',`扣除費用 ${num(v.exp)}% = ${fmt(R.net)} 元`],['收益資本化率',num(v.cap)+'%'],['收益價格',`<b>${fmt(R.incVal)} 元</b>`]])}`:'<p>二、本案未採收益法，理由：（請敘明）。</p>'}
+<p>三、勘估標的為區分所有建物，土地與建物無法分別交易，故不採成本法。</p>
+<h2>陸、價格決定之理由</h2>${R.useInc?tb([['比較法',fmt(R.compVal),R.wc+'%',fmt(R.compVal*R.wc/100)],['收益法',fmt(R.incVal),(100-R.wc)+'%',fmt(R.incVal*(100-R.wc)/100)],['合計','—','100%',fmt(R.raw)]],['方法','試算價格（元）','權重','加權價格（元）']):''}
+<p>${R.useInc?`兩種方法試算價格差距 ${R.gap.toFixed(2)}%。同社區成交案例充足，比較法最能反映市場行情，故賦予較高權重。`:''}決定勘估標的正常價格為新臺幣 <b>${fmt(R.final)} 元</b>（${capNum(R.final)}），單價約 ${(R.final/R.ping/1e4).toFixed(2)} 萬元／坪。</p>
+<h2>柒、其他事項與簽證</h2><p>本報告書僅供上述估價目的使用，且僅對價格日期有效。估價師與委託人及勘估標的所有權人無利害關係。</p>
+${tb([['不動產估價師',e('appraiser')+'（簽章）'],['證書字號',e('license')],['事務所',e('firm')]])}`}
+function saleHTML(){const v=S.v,R=calc(),e=k=>esc(v[k]);const M=mkt();const g=S.gpt;
+return`<h1>委託銷售報告書</h1><p class="c">${e('company')}・經紀人 ${e('agent')}・${rocD(today)}</p>
+<h2>一、物件概要</h2><p>本物件為${e('district')}${v.proj?'「'+e('proj')+'」':''}第 ${e('floor')} 層，${e('layout')}，建議開價 <b>${wan(R.list)}元</b>。</p>
+${tb([['屋主',e('owner')],['地址',e('city')+e('district')+e('addr')],['建物面積',`${R.ping.toFixed(2)} 坪`],['樓層',`${e('floor')}／${e('floors')} 層`],['屋齡',`約 ${subjAge()} 年`],['車位',e('parking')],['管理費',`每月 ${fmt(num(v.mgmt))} 元`],['權利狀態',e('rights')]])}
+<p><b>物件優勢：</b>${L(v.strengths)}<br><b>需說明的缺點：</b>${L(v.weaknesses)}</p>
+<h2>二、社區成交行情（${srcLine()}）</h2><p>${M?`近 ${num(v.fMonths)} 個月納入分析 ${M.n} 筆，單價中位數 ${M.med.toFixed(2)} 萬元／坪，多數落在 ${M.lo.toFixed(2)}–${M.hi.toFixed(2)} 萬元／坪。含車位但未拆價的交易，單價含車位價與面積，未納入。`:'請帶入實價登錄資料。'}</p>
+${tb(FILTERED.slice(0,10).map(r=>[esc(r.date),`${r.floor||'—'}/${r.floors||'—'}`,r.ping.toFixed(2),fmt(r.total/1e4),r.unit.toFixed(2),r.reason?esc('未納入：'+r.reason):r.park?'含車位':'']),['交易日期','樓層','坪數','總價(萬)','單價(萬/坪)','備註'])}
+${g&&g.use&&g.text&&!g.bad.length?`<p><b>市場分析</b>：${esc(g.text)}</p>`:''}
+${S.leju.length?`<p><b>樂居網參考資料</b>（非官方整理，僅供參考${/^https:\/\//.test(v.lejuUrl||'')?'；來源：'+esc(v.lejuUrl):''}）</p>${tb(S.leju.slice(0,8).map(r=>[esc(r.date),esc(r.addr),esc(r.floor),num(r.ping).toFixed(2),fmt(num(r.total)),num(r.unit).toFixed(2)]),['日期','門牌／社區','樓層','坪數','總價(萬)','單價'])}`:''}
+<h2>三、建議售價</h2>${tb([['建議開價',wan(R.list),(R.list/R.ping/1e4).toFixed(2),`保留約 ${num(v.markup)}% 議價空間`],['估價金額',wan(R.final),(R.final/R.ping/1e4).toFixed(2),'比較法＋收益法'],['預估成交價',wan(R.deal),(R.deal/R.ping/1e4).toFixed(2),'淨拿試算基準'],['屋主底價','○○','○○','與屋主商定後填入']],['價格','總價','單價(萬/坪)','說明'])}
+<h2>四、屋主淨拿試算</h2>${tb([['預估成交價','',fmt(R.deal)],['仲介服務費',`成交價 × ${num(v.feePct)}%`,'−'+fmt(R.fee)],['土地增值稅',v.lvUse?'依公告現值試算':'地政士試算','−'+fmt(R.landTaxV)],['房地合一稅',esc(R.basis),'−'+fmt(R.tax)],['代書費及塗銷規費','','−'+fmt(num(v.scriv))],['履約保證費','','−'+fmt(num(v.escrow))],['清償貸款','','−'+fmt(num(v.loan))],['<b>屋主預估實拿</b>','',`<b>${fmt(R.netOwner)}</b>`]],['項目','依據','金額（元）'])}
+<p>實際稅額以國稅局核定為準；預售屋取得日之認定請洽地政士。</p>
+${tb([['土地增值稅',`${esc(R.LVR.detail)}；漲價總數額 ${fmt(R.LVR.A)} 元，稅額 ${fmt(R.LVR.tax)} 元`],['房地合一稅',`課稅所得 ${fmt(R.gain)} 元，${esc(R.basis)}，稅額 ${fmt(R.tax)} 元`],['買方契稅（參考）',`評定標準價格 ${fmt(num(v.dtValue))} 元 × ${(deedTax().rate*100)}% ＝ ${fmt(deedTax().tax)} 元`]],['稅目','試算說明'])}
+${(()=>{const L=loanCalc(R);return`<h2>四之一、買方貸款試算（帶看說明用）</h2>${tb([['方案',esc(v.lnPlan)+(L.qaAmt?'（青安 3.0 符合條件）':'')],['購屋總價',wan(L.price)+'元'],['貸款總額',wan(L.qaAmt+L.genAmt)+'元（青安 '+wan(L.qaAmt)+'、一般 '+wan(L.genAmt)+'）'],['自備款',wan(L.down)+'元'],['第 1 年月付',fmt(L.firstPay)+' 元'],['最高月付',fmt(L.maxPay)+' 元'],['總利息',wan(L.interest)+'元']])}<p>青安 3.0 利率：第 1–3 年 1.775%、第 4 年 1.900%、第 5 年 2.025%、第 6 年 2.150%、第 7 年起 ${esc(String(num(v.lnQaRate)))}%；實際以承貸銀行核定為準。</p>`})()}
+<h2>五、銷售策略</h2><p>1. 第 1 週：物件整備、專業攝影與 VR、不動產說明書。<br>2. 第 1–4 週：網路平台上架、社群廣告、既有買方配對。<br>3. 第 2–8 週：集中帶看，每週回報曝光、來電、帶看與買方意見。<br>4. 第 30 天：依市場反應與屋主檢討開價。<br>5. 成交後：履約保證、代書過戶、貸款塗銷、點交。</p>
+<h2>六、委託條件</h2>${tb([['委託類型','專任委託（或一般委託）'],['委託期間','3 個月'],['委託開價',wan(R.list)+'元'],['底價','○○ 萬元（保密）'],['服務費',`成交價 × ${num(v.feePct)}%（買賣雙方合計不得超過成交價 6%）`],['調價機制','第 30、60 天檢討，調價須屋主書面同意']])}
+${tb([['經紀人',e('agent')],['證書字號',e('agentLic')],['公司',e('company')]])}`}
+function renderPaper(){$('#paper').innerHTML=report==='A'?apprHTML():saleHTML()}
+$('#rA').addEventListener('click',()=>{report='A';$('#rA').className='btn';$('#rB').className='btn ghost';renderPaper()});
+$('#rB').addEventListener('click',()=>{report='B';$('#rB').className='btn';$('#rA').className='btn ghost';renderPaper()});
+let DL=null;const IN_CLAUDE=!!(window.claude&&window.claude.use);
+if(IN_CLAUDE){(async()=>{try{DL=await window.claude.use('downloads')}catch(e){}})();$('#pr').hidden=true}
+const saveFile=async(name,blob)=>{if(DL){try{await DL.save({filename:name,data:blob});toast('已下載：'+name);return}catch(e){toast('下載未完成');return}}
+if(IN_CLAUDE){toast('此環境無法下載檔案，請用「複製」功能');return}
+const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('已下載：'+name)};
+const safe=s=>String(s||'物件').replace(/[\\/:*?"<>|]/g,'_');
+const wordDoc=()=>`<html><head><meta charset="utf-8"><style>body{font-family:"Noto Serif TC","PMingLiU",serif;font-size:12pt;line-height:1.7}h1{text-align:center;font-size:18pt}h2{font-size:14pt;border-bottom:1px solid #999}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 6px;font-size:10.5pt}th{background:#eef1f8}.c{text-align:center}</style></head><body>${$('#paper').innerHTML}</body></html>`;
+$('#dl').addEventListener('click',()=>{saveFile((report==='A'?'不動產估價報告書':'委託銷售報告書')+'_'+safe(S.v.proj||S.v.addr)+'.doc',new Blob([String.fromCharCode(0xFEFF)+wordDoc()],{type:'application/msword'}))});
+$('#pr').addEventListener('click',()=>window.print());
+$('#copy').addEventListener('click',async()=>{const html=$('#paper').innerHTML,text=$('#paper').innerText;try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);toast('已複製，可貼到 Word')}catch(e){try{await navigator.clipboard.writeText(text);toast('已複製純文字')}catch(e2){toast('無法複製，請手動選取')}}});
+function canvaData(){const R=calc(),v=S.v,M=mkt();return[['案件名稱',(v.proj||'')+' '+v.addr],['報告日期',today],['社區',v.proj],['坪數',R.ping.toFixed(2)],['估價金額(萬)',(R.final/1e4).toFixed(0)],['估價單價(萬/坪)',(R.final/R.ping/1e4).toFixed(2)],['建議開價(萬)',(R.list/1e4).toFixed(0)],['屋主實拿(萬)',(R.netOwner/1e4).toFixed(1)],
+['成交筆數',M?M.n:0],['單價中位數',M?M.med.toFixed(2):''],['單價區間',M?`${M.lo.toFixed(2)}–${M.hi.toFixed(2)}`:''],['最高單價',M?M.max.toFixed(2):''],['最低單價',M?M.min.toFixed(2):''],['資料來源',srcLine().replace(/<[^>]+>/g,'')],['經紀人',v.agent],['公司',v.company]]}
+$('#canvaCsv').addEventListener('click',()=>{const d=canvaData();const q=x=>`"${String(x??'').replace(/"/g,'""')}"`;saveFile('Canva資料_'+safe(S.v.proj||S.v.addr)+'.csv',new Blob([String.fromCharCode(0xFEFF)+d.map(r=>q(r[0])).join(',')+'\n'+d.map(r=>q(r[1])).join(',')],{type:'text/csv'}))});
+$('#canvaTxt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(canvaData().map(r=>r[0]+'：'+r[1]).join('\n'));toast('已複製報表文字')}catch(e){toast('無法複製')}});
+
+/* ---------- case file / install ---------- */
+$('#exp').addEventListener('click',()=>{saveFile('案件_'+safe(S.v.proj||S.v.addr)+'_'+today+'.json',new Blob([JSON.stringify({app:'appraisal-dashboard',ver:3,saved:new Date().toISOString(),data:S})],{type:'application/json'}))});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const d=j.data||j;if(!d.v)throw 0;S=d;save();location.reload()}catch(err){toast('檔案格式不正確')}});
+$('#reset').addEventListener('click',()=>{S=freshState();save();location.reload()});
+let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
+$('#install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#install').hidden=true});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)$('#iosTip').hidden=false;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- init ---------- */
+try{if(S.moi.text)ROWS=parseMOI(S.moi.text).recs.map(moiToRow)}catch(e){ROWS=[]}
+derive();fillSelects();applyFilter();
+if(!S.comps)autoPick();if(S.moi.text&&!S.moi.at){try{S.moi.at=parseMOI(S.moi.text).at}catch(e){}}
+renderMap();renderLeju();renderGPT();renderRows();update();
+}
+</script>
+<nav class="mnav" aria-label="主要功能">
+<button type="button" data-go="p0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/><path d="M9 20v-6h6v6"/></svg>總覽</button>
+<button type="button" data-go="p1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>實價</button>
+<button type="button" data-go="p2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>物件</button>
+<button type="button" data-go="p3" data-group="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg>試算</button>
+<button type="button" data-go="p6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>報告</button>
+</nav>
+<script>
+{
+const CALC=['p3','p4','p7','p8'];
+const go=id=>{const t=document.querySelector('.tabs [data-t="'+id+'"]');if(t)t.click();sync();window.scrollTo({top:0,behavior:'instant'in window?'instant':'auto'})};
+const sync=()=>{const cur=(document.querySelector('.panel.on')||{}).id;
+ for(const b of document.querySelectorAll('.mnav [data-go]')){const on=b.dataset.group==='calc'?CALC.includes(cur):b.dataset.go===cur;if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ const sn=document.getElementById('calcNav');sn.classList.toggle('on',CALC.includes(cur));
+ for(const b of sn.querySelectorAll('[data-go]'))b.setAttribute('aria-pressed',String(b.dataset.go===cur))};
+let lastCalc='p3';
+document.querySelector('.mnav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;go(b.dataset.group==='calc'?lastCalc:b.dataset.go)});
+document.getElementById('calcNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;lastCalc=b.dataset.go;go(lastCalc)});
+sync();
+}
+</script>
+</body>
+</html>
