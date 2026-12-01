@@ -369,7 +369,7 @@ const LV=[['lvNow','申報移轉現值（公告土地現值，元／㎡）','num
 ['lvUrban','土地類別','select','都市土地',['都市土地','非都市土地']],['lvUse','把結果套用到屋主淨拿與房地合一稅','check',true]];
 const DT=[['dtValue','房屋評定標準價格（元）','number',1200000],['dtType','移轉類型','select','買賣 6%',['買賣 6%','贈與 6%','典權 4%','交換 2%','分割 2%']]];
 const WM=[['wmText','浮水印文字（空白＝不加）','text',''],['wmLevel','浮水印濃淡','select','淡',['淡','中','深']],['wmTime','頁尾加上製成時間','check',true],['wmAt','製成時間（空白＝匯出當下）','datetime-local','']];
-const LN=[['lnPrice','購屋總價（元，空白＝建議開價）','number',''],['lnLtv','貸款成數（%）','number',80],['lnPlan','貸款方案','select','青安3.0＋一般首購',['青安3.0＋一般首購','僅青安3.0','一般首購','第二戶／換屋']],
+const LN=[['lnPrice','購屋總價（萬元，空白＝建議開價）','number',''],['lnLtv','貸款成數（%）','number',80],['lnPlan','貸款方案','select','青安3.0＋一般首購',['青安3.0＋一般首購','僅青安3.0','一般首購','第二戶／換屋']],
 ['lnFamily','青安家庭類型','select','一般家庭（1,000萬）',['一般家庭（1,000萬）','新婚家庭（1,200萬）','育兒家庭（1,500萬）']],['lnCity','房屋所在縣市（青安總價上限）','select','依物件縣市',['依物件縣市','臺北市（3,500萬）','新北市、新竹縣市（2,500萬）','其他縣市（2,000萬）']],
 ['lnAge','借款人年齡','number',35],['lnIncome','借款人年所得（萬元）','number',120],['lnNoHome','本人、配偶及未成年子女名下無自有住宅','check',true],
 ['lnYears','貸款年限（年）','number',40],['lnGrace','寬限期（年，青安最長 5 年）','number',3],['lnQaRate','青安契約利率（第 7 年起，%）','number',2.275],
@@ -378,7 +378,7 @@ const ALL=[...PROP,...FILT,...PARK,...INC,...FIN,...SALE,...HL,...LV,...DT,...LN
 const DEF=Object.fromEntries(ALL.map(f=>[f[0],f[3]]));DEF.lejuUrl='';DEF.unit='㎡';DEF.fProj='民生1號院';
 const freshState=()=>({v:{...DEF},comps:null,moi:{text:DEMO_MOI,demo:true},map:[],leju:[],gpt:null});
 let S;try{S=JSON.parse(localStorage.getItem('apprDash')||'null')}catch(e){S=null}
-if(!S||!S.v||S.ver!==3)S=freshState();S.ver=3;for(const k in DEF)if(!(k in S.v))S.v[k]=DEF[k];S.v.city=normCity(S.v.city);
+if(!S||!S.v||S.ver!==3)S=freshState();S.ver=3;for(const k in DEF)if(!(k in S.v))S.v[k]=DEF[k];S.v.city=normCity(S.v.city);if(num(S.v.lnPrice)>=1e5)S.v.lnPrice=String(Math.round(num(S.v.lnPrice)/1e4*100)/100);
 for(const k of['map','leju'])if(!Array.isArray(S[k]))S[k]=[];if(!S.moi)S.moi={text:'',demo:false};
 let ROWS=[],FILTERED=[],CSVROWS=[],report='A';
 const save=()=>{try{localStorage.setItem('apprDash',JSON.stringify(S))}catch(e){toast('本機儲存空間不足，請匯出案件檔')}};
@@ -650,7 +650,7 @@ function amort(P,years,grace,rateAt){const n=Math.max(1,Math.round(years*12)),g=
 for(let m=1;m<=n;m++){const r=rateAt(Math.ceil(m/12))/100/12,it=bal*r;let p,pr=0;
 if(m<=g)p=it;else{if(r!==lastR||m===g+1){const rem=n-m+1;pay=r?bal*r/(1-Math.pow(1+r,-rem)):bal/rem;lastR=r}p=pay;pr=p-it}
 bal=Math.max(0,bal-pr);interestTot+=it;pays.push(p)}return{pays,interest:interestTot}}
-function loanCalc(R){const v=S.v,price=num(v.lnPrice)||R.list,ltvIn=num(v.lnLtv),plan=v.lnPlan,second=plan.startsWith('第二戶');
+function loanCalc(R){const v=S.v,price=num(v.lnPrice)*1e4||R.list,ltvIn=num(v.lnLtv),plan=v.lnPlan,second=plan.startsWith('第二戶');
 const ltv=Math.min(ltvIn,second?70:80)/100,loanTotal=Math.round(price*ltv);
 let cityKey=v.lnCity;if(cityKey==='依物件縣市'){const c=String(v.city);cityKey=/臺北|台北/.test(c)?'臺北市':/新北|新竹/.test(c)?'新北市、新竹縣市':'其他縣市'}
 const priceCap=cityKey.startsWith('臺北')?3500e4:cityKey.startsWith('新北')?2500e4:2000e4,qaCap=v.lnFamily.startsWith('育兒')?1500e4:v.lnFamily.startsWith('新婚')?1200e4:1000e4;
