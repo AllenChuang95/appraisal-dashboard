@@ -357,13 +357,13 @@ const INC=[['rent','月租金（元）','number',22000],['vac','空置及呆帳�
 const FIN=[['wComp','比較法權重（%）','number',70],['round','取整位數','select','萬',['萬','十萬']]];
 const SALE=[['markup','開價高於估價（%）','number',6],['deal','預估成交價（元，空白=估價金額）','number',''],['feePct','賣方服務費（%）','number',4],
 ['landTax','土地增值稅（元）','number',30000],['scriv','代書費及塗銷規費（元）','number',15000],['escrow','履約保證費（元）','number',3000],
-['loan','貸款餘額（元）','number',7000000],['acqDate','取得日期','date','2021-08-01'],['acqCost','取得成本（元）','number',8800000],
-['improve','改良及裝潢費用（元）','number',500000],['landGain','土地漲價總數額（元）','number',300000],['selfUse','符合自住優惠（本人／配偶／未成年子女設籍並居住滿 6 年）','check',false],
-['oldTax','舊制或其他稅額（元，105 年前取得時填）','number',0]];
+['loan','貸款餘額（元）','number',7000000],['acqDate','取得日期','date','2021-08-01'],['acqCost','取得成本（萬元）','number',880],
+['improve','改良及裝潢費用（萬元）','number',50],['landGain','土地漲價總數額（元）','number',300000],['selfUse','符合自住優惠（本人／配偶／未成年子女設籍並居住滿 6 年）','check',false],
+['oldTax','舊制或其他稅額（萬元，105 年前取得時填）','number',0]];
 const SALE_SHOW=['markup','deal','feePct','landTax','scriv','escrow','loan'];
-const HL=[['acqDate','取得日期','date','2021-08-01'],['acqCost','取得成本（元）','number',8800000],['improve','改良及裝潢費用（元）','number',500000],
+const HL=[['acqDate','取得日期','date','2021-08-01'],['acqCost','取得成本（萬元）','number',880],['improve','改良及裝潢費用（萬元）','number',50],
 ['hlNoProof','移轉費用無單據（以成交價 3% 計，上限 30 萬元）','check',false],['selfUse','符合自住優惠（本人／配偶／未成年子女設籍並居住滿 6 年，6 年內無出租營業且未曾適用）','check',false],
-['landGain','土地漲價總數額（元，未套用土增稅試算時使用）','number',300000],['oldTax','舊制或其他稅額（元，105 年前取得時填）','number',0]];
+['landGain','土地漲價總數額（萬元，未套用土增稅試算時使用）','number',30],['oldTax','舊制或其他稅額（萬元，105 年前取得時填）','number',0]];
 const LV=[['lvNow','申報移轉現值（公告土地現值，元／㎡）','number',380000],['lvPrev','前次移轉現值或原規定地價（元／㎡）','number',300000],['lvCpi','消費者物價指數調整（%）','number',106],
 ['lvImprove','改良土地費用、工程受益費等（元）','number',0],['lvPrevDate','前次移轉（取得）日期','date','2021-08-01'],['lvType','適用稅率','select','一般用地',['一般用地','自用住宅（一生一次）','自用住宅（一生一屋）']],
 ['lvUrban','土地類別','select','都市土地',['都市土地','非都市土地']],['lvUse','把結果套用到屋主淨拿與房地合一稅','check',true]];
@@ -373,12 +373,12 @@ const LN=[['lnPrice','購屋總價（萬元，空白＝建議開價）','number'
 ['lnFamily','青安家庭類型','select','一般家庭（1,000萬）',['一般家庭（1,000萬）','新婚家庭（1,200萬）','育兒家庭（1,500萬）']],['lnCity','房屋所在縣市（青安總價上限）','select','依物件縣市',['依物件縣市','臺北市（3,500萬）','新北市、新竹縣市（2,500萬）','其他縣市（2,000萬）']],
 ['lnAge','借款人年齡','number',35],['lnIncome','借款人年所得（萬元）','number',120],['lnNoHome','本人、配偶及未成年子女名下無自有住宅','check',true],
 ['lnYears','貸款年限（年）','number',40],['lnGrace','寬限期（年，青安最長 5 年）','number',3],['lnQaRate','青安契約利率（第 7 年起，%）','number',2.275],
-['lnRate1','一般首購利率（%）','number',2.55],['lnRate2','第二戶／換屋利率（%）','number',3],['lnMonthly','家庭月收入（元，計算負擔比）','number',90000]];
+['lnRate1','一般首購利率（%）','number',2.55],['lnRate2','第二戶／換屋利率（%）','number',3],['lnMonthly','家庭月收入（萬元，計算負擔比）','number',9]];
 const ALL=[...PROP,...FILT,...PARK,...INC,...FIN,...SALE,...HL,...LV,...DT,...LN,...WM];
 const DEF=Object.fromEntries(ALL.map(f=>[f[0],f[3]]));DEF.lejuUrl='';DEF.unit='㎡';DEF.fProj='民生1號院';
-const freshState=()=>({v:{...DEF},comps:null,moi:{text:DEMO_MOI,demo:true},map:[],leju:[],gpt:null});
+const freshState=()=>({wan:1,v:{...DEF},comps:null,moi:{text:DEMO_MOI,demo:true},map:[],leju:[],gpt:null});
 let S;try{S=JSON.parse(localStorage.getItem('apprDash')||'null')}catch(e){S=null}
-if(!S||!S.v||S.ver!==3)S=freshState();S.ver=3;for(const k in DEF)if(!(k in S.v))S.v[k]=DEF[k];S.v.city=normCity(S.v.city);if(num(S.v.lnPrice)>=1e5)S.v.lnPrice=String(Math.round(num(S.v.lnPrice)/1e4*100)/100);
+if(!S||!S.v||S.ver!==3)S=freshState();S.ver=3;if(!S.wan){for(const k of ['acqCost','improve','landGain','oldTax','lnMonthly'])if(S.v[k]!==''&&S.v[k]!=null)S.v[k]=String(Math.round(num(S.v[k])/1e4*100)/100);S.wan=1}for(const k in DEF)if(!(k in S.v))S.v[k]=DEF[k];S.v.city=normCity(S.v.city);if(num(S.v.lnPrice)>=1e5)S.v.lnPrice=String(Math.round(num(S.v.lnPrice)/1e4*100)/100);
 for(const k of['map','leju'])if(!Array.isArray(S[k]))S[k]=[];if(!S.moi)S.moi={text:'',demo:false};
 let ROWS=[],FILTERED=[],CSVROWS=[],report='A';
 const save=()=>{try{localStorage.setItem('apprDash',JSON.stringify(S))}catch(e){toast('本機儲存空間不足，請匯出案件檔')}};
@@ -526,9 +526,9 @@ const wc=useInc?Math.min(100,Math.max(0,num(v.wComp))):100;const raw=useInc?(com
 const rd=v.round==='萬'?1e4:1e5,final=Math.round(raw/rd)*rd;const gap=useInc?Math.abs(compVal-incVal)/Math.min(compVal,incVal)*100:0;
 const list=Math.round(final*(1+num(v.markup)/100)/1e4)*1e4;const deal=num(v.deal)||final;const fee=deal*num(v.feePct)/100;
 const acq=new Date(v.acqDate),yrs=isNaN(acq)?0:(pDate()-acq)/3.15576e10,oldRegime=!isNaN(acq)&&acq<new Date('2016-01-01');
-const LVR=landVAT(),landTaxV=v.lvUse?LVR.tax:num(v.landTax),landGainV=v.lvUse?LVR.A:num(v.landGain);const xfer=v.hlNoProof?Math.min(deal*.03,3e5):fee+num(v.scriv)+num(v.escrow);
-const gain=Math.max(0,deal-num(v.acqCost)-num(v.improve)-xfer-landGainV);let rate=0,tax=0,basis='';
-if(oldRegime){tax=num(v.oldTax);basis='105 年前取得，適用舊制，請自行填入稅額'}else if(v.selfUse&&yrs>=6){tax=Math.max(0,gain-4e6)*.1;rate=10;basis='自住優惠：400 萬元內免稅，超過部分 10%'}
+const LVR=landVAT(),landTaxV=v.lvUse?LVR.tax:num(v.landTax),landGainV=v.lvUse?LVR.A:(num(v.landGain)*1e4);const xfer=v.hlNoProof?Math.min(deal*.03,3e5):fee+num(v.scriv)+num(v.escrow);
+const gain=Math.max(0,deal-(num(v.acqCost)*1e4)-(num(v.improve)*1e4)-xfer-landGainV);let rate=0,tax=0,basis='';
+if(oldRegime){tax=(num(v.oldTax)*1e4);basis='105 年前取得，適用舊制，請自行填入稅額'}else if(v.selfUse&&yrs>=6){tax=Math.max(0,gain-4e6)*.1;rate=10;basis='自住優惠：400 萬元內免稅，超過部分 10%'}
 else{rate=yrs<2?45:yrs<5?35:yrs<10?20:15;tax=gain*rate/100;basis=`持有 ${yrs.toFixed(1)} 年，稅率 ${rate}%`+(v.selfUse&&yrs<6?'（自住未滿 6 年，不適用優惠）':'')}
 const netOwner=deal-fee-landTaxV-tax-num(v.scriv)-num(v.escrow)-num(v.loan);
 return{ping,rows,compUnit,compVal,eff,net,incVal,useInc,wc,raw,final,gap,list,deal,fee,yrs,gain,rate,tax,basis,netOwner,LVR,landTaxV,landGainV,xfer,oldRegime}}
@@ -663,7 +663,7 @@ const grace=Math.max(0,num(v.lnGrace)),qa=amort(qaAmt,years,Math.min(grace,5),y=
 const n=years*12,tot=[];for(let m=0;m<n;m++)tot.push((qa.pays[m]||0)+(gn.pays[m]||0));
 const yearly=[];for(let y=1;y<=years;y++)yearly.push({y,pay:tot[(y-1)*12]||0,qaR:qaAmt?c-sub(y):null,grace:y<=Math.min(grace,5)});
 const maxPay=Math.max(...tot),down=price-qaAmt-genAmt;
-return{price,ltv,loanTotal,qaAmt,genAmt,genRate,qaOk,useQa,elig,cityKey,qaCap,priceCap,years,grace,yearly,maxPay,firstPay:tot[0]||0,interest:qa.interest+gn.interest,down,burden:num(v.lnMonthly)?maxPay/num(v.lnMonthly):0,second}}
+return{price,ltv,loanTotal,qaAmt,genAmt,genRate,qaOk,useQa,elig,cityKey,qaCap,priceCap,years,grace,yearly,maxPay,firstPay:tot[0]||0,interest:qa.interest+gn.interest,down,burden:(num(v.lnMonthly)*1e4)?maxPay/(num(v.lnMonthly)*1e4):0,second}}
 function renderLoan(R){const L=loanCalc(R),v=S.v,D=deedTax();
 $('#lnElig').innerHTML=L.useQa?L.elig.map(e=>`<span class="${e[0]?'y':'x'}">${esc(e[1])}</span>`).join('')+(L.qaOk?`<span class="y">符合條件：青安額度上限 ${fmt(L.qaCap/1e4)} 萬元、最高 8 成、最長 40 年、寬限期最長 5 年</span>`:'<span class="x">不符合青安 3.0 條件，全部以一般房貸試算</span>'):'<span class="note">此方案不使用青安。</span>';
 $('#lnOut').innerHTML=[['購屋總價',wan(L.price)],['貸款總額',`${wan(L.qaAmt+L.genAmt)}（${Math.round((L.qaAmt+L.genAmt)/L.price*100)}%）`],['青安 3.0',wan(L.qaAmt)],[L.second?'第二戶房貸':'一般首購',L.genAmt?`${wan(L.genAmt)}・${L.genRate}%`:'未使用'],['自備款',wan(L.down)],['買方契稅',fmt(D.tax)+' 元'],['第 1 年月付',fmt(L.firstPay)+' 元'],['最高月付',fmt(L.maxPay)+' 元',1],['總利息',wan(L.interest)],['月付占月收入',L.burden?(L.burden*100).toFixed(0)+'%':'—']].map(x=>`<div${x[2]?' class="hl"':''}><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
